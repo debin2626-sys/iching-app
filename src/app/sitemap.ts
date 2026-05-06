@@ -90,6 +90,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const [key, info] of slugsByKey) {
+    // Derive zh-TW URL from zh (runtime opencc fallback in data layer)
+    if (
+      info.locales.has('zh') &&
+      !info.locales.has('zh-TW') &&
+      (routing.locales as readonly string[]).includes('zh-TW')
+    ) {
+      info.locales.add('zh-TW');
+    }
+
     const [school, slug] = key.split('/');
     const availableLocales = [...info.locales].sort();
     for (const locale of availableLocales) {
