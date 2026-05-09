@@ -12,7 +12,6 @@ export const SITE_DESC_EN = 'Online I Ching divination with AI-powered interpret
 export const SITE_DESC_ZH_TW = '線上易經占卜，AI智慧解讀卦象。三幣古法搖卦，結合八字命理，給出專業解讀建議。';
 
 export function getLocalePrefix(locale: string): string {
-  if (locale === 'zh') return '';
   return `/${locale}`;
 }
 
