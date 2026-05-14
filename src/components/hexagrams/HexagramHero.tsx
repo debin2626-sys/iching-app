@@ -2,6 +2,7 @@
 // Renders the above-the-fold hero section for fast LCP (h1 paints without JS hydration)
 
 import { Breadcrumb } from "@/components/ui";
+import { pickHexagramName, parseHexagramLocale } from "@/lib/locale-field";
 
 const TRIGRAM_MAP: Record<string, string> = {
   "111": "☰", "110": "☱", "101": "☲", "100": "☳",
@@ -56,6 +57,10 @@ interface HexagramHeroData {
   symbol: string;
   upperTrigram: string;
   lowerTrigram: string;
+  nameZhTW?: string;
+  traditionalName?: string;
+  traditionalNameTW?: string;
+  [key: string]: unknown;
 }
 
 interface HexagramHeroProps {
@@ -70,6 +75,8 @@ export default function HexagramHero({
   hexagramNumber,
 }: HexagramHeroProps) {
   const isZh = locale === "zh" || locale === "zh-TW";
+  const hexLocale = parseHexagramLocale(locale, "zh");
+  const name = pickHexagramName(data, hexLocale);
   const upper = TRIGRAM_MAP[data.symbol.slice(3, 6)] || "?";
   const lower = TRIGRAM_MAP[data.symbol.slice(0, 3)] || "?";
 
@@ -82,7 +89,7 @@ export default function HexagramHero({
           { label: isZh ? "六十四卦" : "Hexagrams", href: "/hexagrams" },
           {
             label: isZh
-              ? `第${data.number}卦 ${data.nameZh}`
+              ? `第${data.number}卦 ${name}`
               : `#${data.number} ${data.nameEn}`,
           },
         ]}
@@ -104,7 +111,7 @@ export default function HexagramHero({
           number={hexagramNumber}
         />
         <h1 className="text-4xl font-bold text-[var(--color-gold)] mt-3">
-          {data.nameZh}
+          {name}
         </h1>
         <p className="text-lg text-[var(--theme-text-muted)] mt-1">
           {data.nameEn}

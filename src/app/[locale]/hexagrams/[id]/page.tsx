@@ -94,7 +94,7 @@ export default async function HexagramDetailPage({
   if (!hex) notFound();
 
   // Load full hexagram data from seed files at build time (SSG)
-  const fullData = getHexagramFullData(num);
+  const fullData = getHexagramFullData(num, locale as 'zh' | 'zh-TW' | 'en');
 
   return (
     <>

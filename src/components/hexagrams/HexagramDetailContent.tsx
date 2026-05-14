@@ -8,6 +8,7 @@ import { Sparkles } from "lucide-react";
 import { PageLayout, Breadcrumb } from "@/components/ui";
 import RelatedHexagrams from "@/components/hexagrams/RelatedHexagrams";
 import { SCENARIO_IDS, SCENARIO_HEXAGRAMS, SCENARIO_META, type ScenarioId } from "@/data/scenarios";
+import { pickField, pickLineField, pickHexagramName, parseHexagramLocale, type HexagramLocale } from "@/lib/locale-field";
 
 interface HexagramLine {
   position: number;
@@ -17,6 +18,10 @@ interface HexagramLine {
   interpretationEn: string;
   detailZh?: string;
   detailEn?: string;
+  textZhTW?: string;
+  interpretationZhTW?: string;
+  detailZhTW?: string;
+  [key: string]: unknown;
 }
 
 interface HexagramData {
@@ -45,6 +50,16 @@ interface HexagramData {
   historicalStoryEn?: string;
   relatedHexagramsNote?: string;
   references?: string[];
+  nameZhTW?: string;
+  judgmentZhTW?: string;
+  imageZhTW?: string;
+  interpretationZhTW?: string;
+  overviewZhTW?: string;
+  judgmentDetailZhTW?: string;
+  imageDetailZhTW?: string;
+  modernApplicationZhTW?: string;
+  historicalStoryZhTW?: string;
+  [key: string]: unknown;
 }
 
 interface ModernAppCard {
@@ -107,21 +122,22 @@ function HexagramLines({ symbol, nameZh, nameEn, number }: { symbol: string; nam
 
 export default function HexagramDetailContent({ hexagramNumber, initialData, heroContent }: { hexagramNumber: number; initialData?: HexagramData | null; heroContent?: ReactNode }) {
   const locale = useLocale();
-  const isZh = locale === "zh" || locale === "zh-TW";
+  const hexLocale: HexagramLocale = parseHexagramLocale(locale, "zh");
+  const isZhUI = locale === "zh" || locale === "zh-TW";
+  const isEn = locale === "en";
   const [data, setData] = useState<HexagramData | null>(initialData ?? null);
   const [loading, setLoading] = useState(!initialData);
 
   useEffect(() => {
-    // Skip fetch if we already have server-provided data
     if (initialData) return;
-    fetch(`/api/hexagram/${hexagramNumber}`)
+    fetch(`/api/hexagram/${hexagramNumber}?locale=${locale}`)
       .then((r) => r.json())
       .then((d) => {
         setData(d);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [hexagramNumber, initialData]);
+  }, [hexagramNumber, initialData, locale]);
 
   const navItems = useNavItems();
 
@@ -130,7 +146,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
       <PageLayout navItems={navItems} maxWidth="max-w-6xl">
         <div className="flex justify-center items-center min-h-[400px]">
           <div className="animate-pulse text-[var(--color-gold)]/60 text-lg">
-            {isZh ? "加载中..." : "Loading..."}
+            {isZhUI ? "加载中..." : "Loading..."}
           </div>
         </div>
       </PageLayout>
@@ -141,7 +157,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
     return (
       <PageLayout navItems={navItems} maxWidth="max-w-6xl">
         <div className="text-center text-[var(--theme-text-muted)] mt-20">
-          {isZh ? "卦象未找到" : "Hexagram not found"}
+          {isZhUI ? "卦象未找到" : "Hexagram not found"}
         </div>
       </PageLayout>
     );
@@ -156,23 +172,41 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
   );
   const sceneMeta = primaryScene ? SCENARIO_META[primaryScene] : null;
 
+  // Locale-aware field helpers
+  const f = <T = string>(base: Parameters<typeof pickField>[1]): T | undefined =>
+    pickField<T>(data, base, hexLocale);
+  const lf = <T = string>(line: Record<string, unknown>, base: Parameters<typeof pickLineField>[1]): T | undefined =>
+    pickLineField<T>(line, base, hexLocale);
+  const name = pickHexagramName(data, hexLocale);
+
+  // Labels
+  const labelHexagrams = isZhUI ? "六十四卦" : "Hexagrams";
+  const labelOverview = isZhUI ? "卦象概述" : "Overview";
+  const labelJudgment = isZhUI ? "卦辞" : "Judgment";
+  const labelJudgmentDetail = isZhUI ? "卦辞详解" : "Judgment Commentary";
+  const labelImage = isZhUI ? "象辞" : "Image";
+  const labelImageDetail = isZhUI ? "象辞详解" : "Image Commentary";
+  const labelInterpretation = isZhUI ? "解读" : "Interpretation";
+  const labelLines = isZhUI ? "爻辞" : "Line Texts";
+  const labelModernApp = isZhUI ? "现代应用" : "Modern Application";
+  const labelHistory = isZhUI ? "历史典故" : "Historical Story";
+  const labelRelated = isZhUI ? "互卦·综卦·错卦" : "Related Trigrams";
+  const labelRefs = isZhUI ? "引用来源" : "References";
+  const labelFAQ = isZhUI ? "常见问题" : "People Also Ask";
+
   return (
     <PageLayout navItems={navItems} maxWidth="max-w-6xl">
       <div>
-        {/* Hero section — server-rendered when heroContent is provided (improves LCP),
-            falls back to inline rendering if used standalone */}
+        {/* Hero section — server-rendered when heroContent is provided */}
         {heroContent ?? (
           <>
-            {/* Breadcrumb */}
             <Breadcrumb
               className="mb-6"
               items={[
-                { label: isZh ? "六十四卦" : "Hexagrams", href: "/hexagrams" },
-                { label: isZh ? `第${data.number}卦 ${data.nameZh}` : `#${data.number} ${data.nameEn}` },
+                { label: labelHexagrams, href: "/hexagrams" },
+                { label: isZhUI ? `第${data.number}卦 ${name}` : `#${data.number} ${data.nameEn}` },
               ]}
             />
-
-            {/* Header */}
             <div className="text-center mb-10">
               <span className="text-sm text-[var(--theme-text-secondary)]">
                 #{data.number}
@@ -183,13 +217,13 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
               </div>
               <HexagramLines symbol={data.symbol} nameZh={data.nameZh} nameEn={data.nameEn} number={data.number} />
               <h1 className="text-4xl font-bold text-[var(--color-gold)] mt-3">
-                {data.nameZh}
+                {name}
               </h1>
               <p className="text-lg text-[var(--theme-text-muted)] mt-1">
                 {data.nameEn}
               </p>
               <p className="text-sm text-[var(--theme-text-secondary)] mt-2">
-                {isZh
+                {isZhUI
                   ? `上卦：${data.upperTrigram} ｜ 下卦：${data.lowerTrigram}`
                   : `Upper: ${data.upperTrigram} | Lower: ${data.lowerTrigram}`}
               </p>
@@ -198,34 +232,26 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
         )}
 
         {/* Overview */}
-        {(data.overviewZh || data.overviewEn) && (
+        {(f("overview")) && (
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-              {isZh ? "卦象概述" : "Overview"}
-            </h2>
-            <p className="text-[var(--theme-text-primary)] leading-relaxed">
-              {isZh ? data.overviewZh : data.overviewEn}
-            </p>
+            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelOverview}</h2>
+            <p className="text-[var(--theme-text-primary)] leading-relaxed">{f("overview")}</p>
           </section>
         )}
 
         {/* Judgment */}
         <section className="mb-8">
-          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-            {isZh ? "卦辞" : "Judgment"}
-          </h2>
-          <p className="text-[var(--theme-text-primary)] leading-relaxed text-lg">
-            {isZh ? data.judgmentZh : data.judgmentEn}
-          </p>
+          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelJudgment}</h2>
+          <p className="text-[var(--theme-text-primary)] leading-relaxed text-lg">{f("judgment")}</p>
         </section>
 
         {/* Contextual CTA — after judgment, high visibility */}
         <section className="mb-8 rounded-xl border border-[var(--color-gold)]/30 bg-gradient-to-r from-[var(--theme-bg-card)] to-[var(--color-gold)]/5 p-5">
           <p className="text-[var(--theme-text-primary)] text-sm leading-relaxed mb-3">
-            {isZh
+            {isZhUI
               ? sceneMeta
-                ? `想知道${data.nameZh}卦对你的${sceneMeta.nameZh.replace(/运势|投资|考试|养生|姻缘/, "")}有什么具体指引？AI 结合你的问题深度解读。`
-                : `想知道${data.nameZh}卦对你意味着什么？AI 结合你的问题深度解读。`
+                ? `想知道${name}卦对你的${sceneMeta.nameZh.replace(/运势|投资|考试|养生|姻缘/, "")}有什么具体指引？AI 结合你的问题深度解读。`
+                : `想知道${name}卦对你意味着什么？AI 结合你的问题深度解读。`
               : `Curious what ${data.nameEn} means for you personally? Get an AI-powered reading tailored to your question.`}
           </p>
           <Link
@@ -233,81 +259,61 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
             className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm"
           >
             <Sparkles className="w-4 h-4" />
-            {isZh
-              ? `AI 解读${data.nameZh}卦`
+            {isZhUI
+              ? `AI 解读${name}卦`
               : `Get ${data.nameEn} Reading`}
           </Link>
         </section>
 
         {/* Judgment Detail */}
-        {(data.judgmentDetailZh || data.judgmentDetailEn) && (
+        {(f("judgmentDetail")) && (
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-              {isZh ? "卦辞详解" : "Judgment Commentary"}
-            </h2>
-            <p className="text-[var(--theme-text-primary)] leading-relaxed">
-              {isZh ? data.judgmentDetailZh : data.judgmentDetailEn}
-            </p>
+            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelJudgmentDetail}</h2>
+            <p className="text-[var(--theme-text-primary)] leading-relaxed">{f("judgmentDetail")}</p>
           </section>
         )}
 
         {/* Image */}
         <section className="mb-8">
-          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-            {isZh ? "象辞" : "Image"}
-          </h2>
-          <p className="text-[var(--theme-text-primary)] leading-relaxed text-lg">
-            {isZh ? data.imageZh : data.imageEn}
-          </p>
+          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelImage}</h2>
+          <p className="text-[var(--theme-text-primary)] leading-relaxed text-lg">{f("image")}</p>
         </section>
 
         {/* Image Detail */}
-        {(data.imageDetailZh || data.imageDetailEn) && (
+        {(f("imageDetail")) && (
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-              {isZh ? "象辞详解" : "Image Commentary"}
-            </h2>
-            <p className="text-[var(--theme-text-primary)] leading-relaxed">
-              {isZh ? data.imageDetailZh : data.imageDetailEn}
-            </p>
+            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelImageDetail}</h2>
+            <p className="text-[var(--theme-text-primary)] leading-relaxed">{f("imageDetail")}</p>
           </section>
         )}
 
         {/* Interpretation */}
         <section className="mb-8">
-          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-            {isZh ? "解读" : "Interpretation"}
-          </h2>
-          <p className="text-[var(--theme-text-primary)] leading-relaxed">
-            {isZh ? data.interpretationZh : data.interpretationEn}
-          </p>
+          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelInterpretation}</h2>
+          <p className="text-[var(--theme-text-primary)] leading-relaxed">{f("interpretation")}</p>
         </section>
 
         {/* Lines */}
         {data.lines && data.lines.length > 0 && (
           <section className="mb-10">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-4 border-b border-[var(--color-gold)]/20 pb-2">
-              {isZh ? "爻辞" : "Line Texts"}
-            </h2>
+            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-4 border-b border-[var(--color-gold)]/20 pb-2">{labelLines}</h2>
             <div className="space-y-4">
               {data.lines.map((line) => {
-                const detail = isZh ? line.detailZh : line.detailEn;
+                const detail = lf(line, "detail");
                 return (
                   <div
                     key={line.position}
                     className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-4"
                   >
                     <p className="text-[var(--theme-text-primary)] font-medium">
-                      {isZh ? line.textZh : line.textEn}
+                      {lf(line, "text")}
                     </p>
                     <p className="text-[var(--theme-text-muted)] text-sm mt-2">
-                      {isZh ? line.interpretationZh : line.interpretationEn}
+                      {lf(line, "interpretation")}
                     </p>
                     {detail && (
                       <div className="mt-3 pt-3 border-t border-[var(--theme-border)]">
-                        <p className="text-sm text-[var(--theme-text-muted)] leading-relaxed">
-                          {detail}
-                        </p>
+                        <p className="text-sm text-[var(--theme-text-muted)] leading-relaxed">{detail}</p>
                       </div>
                     )}
                   </div>
@@ -318,14 +324,12 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
         )}
 
         {/* Modern Application */}
-        {(data.modernApplicationZh || data.modernApplicationEn) && (() => {
-          const text = (isZh ? data.modernApplicationZh : data.modernApplicationEn) || "";
+        {(f("modernApplication")) && (() => {
+          const text = f<string>("modernApplication") || "";
           const cards = parseModernApplication(text);
           return (
             <section className="mb-8">
-              <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-                {isZh ? "现代应用" : "Modern Application"}
-              </h2>
+              <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelModernApp}</h2>
               {cards.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {cards.map((card) => (
@@ -337,9 +341,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
                         <span className="text-lg">{card.icon}</span>
                         <span className="text-[var(--color-gold)]/80 font-medium">{card.title}</span>
                       </div>
-                      <p className="text-[var(--theme-text-primary)] leading-relaxed text-sm">
-                        {card.content}
-                      </p>
+                      <p className="text-[var(--theme-text-primary)] leading-relaxed text-sm">{card.content}</p>
                     </div>
                   ))}
                 </div>
@@ -352,18 +354,16 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
 
         {/* Related Questions — "People also ask" style for SEO + engagement */}
         <section className="mb-8">
-          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-            {isZh ? "常见问题" : "People Also Ask"}
-          </h2>
+          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelFAQ}</h2>
           <div className="space-y-2">
-            {(isZh
+            {(isZhUI
               ? [
-                  { q: `${data.nameZh}卦是什么意思？`, a: data.judgmentZh },
+                  { q: `${name}卦是什么意思？`, a: f<string>("judgment") },
                   ...(sceneMeta
-                    ? [{ q: `${data.nameZh}卦对${sceneMeta.nameZh.replace(/运势|投资|考试|养生|姻缘/, "")}的启示是什么？`, a: data.interpretationZh }]
+                    ? [{ q: `${name}卦对${sceneMeta.nameZh.replace(/运势|投资|考试|养生|姻缘/, "")}的启示是什么？`, a: f<string>("interpretation") }]
                     : []),
-                  { q: `${data.nameZh}卦的变爻怎么看？`, link: true },
-                  { q: `抽到${data.nameZh}卦该怎么办？`, link: true },
+                  { q: `${name}卦的变爻怎么看？`, link: true },
+                  { q: `抽到${name}卦该怎么办？`, link: true },
                 ]
               : [
                   { q: `What does ${data.nameEn} hexagram mean?`, a: data.judgmentEn },
@@ -384,7 +384,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
                     <p className="line-clamp-3">{item.a}</p>
                   ) : (
                     <p>
-                      {isZh
+                      {isZhUI
                         ? "每个人的情况不同，建议结合自身问题进行占卜解读。"
                         : "Every situation is unique — try a personalized reading for specific guidance."}
                     </p>
@@ -394,7 +394,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
                     className="inline-flex items-center gap-1 text-amber-500 hover:text-amber-400 mt-2 text-xs font-medium"
                   >
                     <Sparkles className="w-3 h-3" />
-                    {isZh ? "AI 深度解读 →" : "Get AI Reading →"}
+                    {isZhUI ? "AI 深度解读 →" : "Get AI Reading →"}
                   </Link>
                 </div>
               </details>
@@ -403,35 +403,25 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
         </section>
 
         {/* Historical Story */}
-        {(data.historicalStoryZh || data.historicalStoryEn) && (
+        {(f("historicalStory")) && (
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-              {isZh ? "历史典故" : "Historical Story"}
-            </h2>
-            <p className="text-[var(--theme-text-primary)] leading-relaxed">
-              {isZh ? data.historicalStoryZh : data.historicalStoryEn}
-            </p>
+            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelHistory}</h2>
+            <p className="text-[var(--theme-text-primary)] leading-relaxed">{f("historicalStory")}</p>
           </section>
         )}
 
         {/* Related Hexagrams Note */}
         {data.relatedHexagramsNote && (
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-              {isZh ? "互卦·综卦·错卦" : "Related Trigrams"}
-            </h2>
-            <p className="text-[var(--theme-text-primary)] leading-relaxed">
-              {data.relatedHexagramsNote}
-            </p>
+            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelRelated}</h2>
+            <p className="text-[var(--theme-text-primary)] leading-relaxed">{data.relatedHexagramsNote}</p>
           </section>
         )}
 
         {/* References */}
         {data.references && data.references.length > 0 && (
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">
-              {isZh ? "引用来源" : "References"}
-            </h2>
+            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelRefs}</h2>
             <div className="flex flex-wrap gap-2">
               {data.references.map((ref, i) => (
                 <span

@@ -79,8 +79,8 @@ export default async function RootLayout({
       <head>
         <link
           rel="stylesheet"
-          href="/fonts/lxgw-wenkai-screen/style.css"
-          precedence="low"
+          href="/fonts/lxgw-wenkai-screen/lxgwwenkaigbscreen.css"
+          precedence="default"
         />
       </head>
       <body

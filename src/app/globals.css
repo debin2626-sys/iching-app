@@ -80,8 +80,8 @@
   --cinnabar-bright: #a63000;
 
   /* ── 字体变量 ── */
-  --font-display: 'LXGW WenKai Screen', 'LXGW WenKai', var(--font-noto-serif-sc), 'STKaiti', serif;
-  --font-body: 'LXGW WenKai Screen', 'LXGW WenKai', var(--font-noto-serif-sc), system-ui, sans-serif;
+  --font-display: 'LXGW WenKai Screen', 'LXGW WenKai', var(--font-noto-serif-sc, 'Noto Serif SC'), 'STKaiti', serif;
+  --font-body: 'LXGW WenKai Screen', 'LXGW WenKai', var(--font-noto-serif-sc, 'Noto Serif SC'), system-ui, sans-serif;
 
   /* ── Theme-aware tokens (浅色默认) ── */
   --theme-bg: #f7f3eb;

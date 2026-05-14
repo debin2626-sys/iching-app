@@ -39,6 +39,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "乾：元，亨，利，貞。",
     imageZhTW: "天行健，君子以自強不息。",
     interpretationZhTW: "乾卦象徵天，代表剛健、創造、進取。六爻皆陽，純陽至剛，是最具開創力量的卦象。",
+  nameZhTW: "乾",
   },
   {
     number: 2,
@@ -58,6 +59,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "坤：元，亨，利牝馬之貞。君子有攸往，先迷後得主。利西南得朋，東北喪朋。安貞吉。",
     imageZhTW: "地勢坤，君子以厚德載物。",
     interpretationZhTW: "坤卦象徵地，代表柔順、包容、承載。六爻皆陰，純陰至柔，是最具承載力量的卦象。",
+  nameZhTW: "坤",
   },
   {
     number: 3,
@@ -76,6 +78,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "屯：元，亨，利，貞，勿用有攸往，利建侯。",
     imageZhTW: "雲雷屯，君子以經綸。",
     interpretationZhTW: "屯卦象徵初生的艱難，如草木破土而出。萬事開頭難，但蘊含生機，宜堅守正道。",
+  nameZhTW: "屯",
+  traditionalNameTW: "水雷屯",
   },
   {
     number: 4,
@@ -93,6 +97,9 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     interpretationEn: "Meng symbolizes youthful ignorance, like a spring emerging from a mountain. Education requires the student to seek the teacher.",
     judgmentZhTW: "蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三瀆，瀆則不告。利貞。",
     interpretationZhTW: "蒙卦象徵矇昧初開，如山下泉水初湧。啟蒙教育需因勢利導，學生主動求教方可施教。",
+  nameZhTW: "蒙",
+  traditionalNameTW: "山水蒙",
+  imageZhTW: "山下出泉，蒙；君子以果行育德。",
   },
   {
     number: 5,
@@ -111,6 +118,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "需：有孚，光亨，貞吉。利涉大川。",
     imageZhTW: "雲上於天，需；君子以飲食宴樂。",
     interpretationZhTW: "需卦象徵等待，雲氣上升於天尚未成雨。有誠信則前途光明，宜耐心等待時機。",
+  nameZhTW: "需",
+  traditionalNameTW: "水天需",
   },
   {
     number: 6,
@@ -169,6 +178,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "比：吉。原筮元永貞，無咎。不寧方來，後夫兇。",
     imageZhTW: "地上有水，比；先王以建萬國，親諸侯。",
     interpretationZhTW: "比卦象徵親附團結，地上有水，水依附於地。宜尋求團結，但遲來者不利。",
+  nameZhTW: "比",
+  traditionalNameTW: "水地比",
   },
   {
     number: 9,
@@ -188,6 +199,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "小畜：亨。密雲不雨，自我西郊。",
     imageZhTW: "風行天上，小畜；君子以懿文德。",
     interpretationZhTW: "小畜卦象徵以柔蓄剛，風行天上，力量雖小但能積聚。密雲未雨，蓄勢待發，宜修養文德。",
+  nameZhTW: "小畜",
   },
   {
     number: 10,
@@ -206,6 +218,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     traditionalNameTW: "天澤履",
     imageZhTW: "上天下澤，履；君子以辨上下，定民志。",
     interpretationZhTW: "履卦象徵行為禮儀，天在上澤在下，尊卑有序。踩到虎尾而不被咬，以禮行事則亨通。",
+  nameZhTW: "履",
+  judgmentZhTW: "履虎尾，不咥人，亨。",
   },
   {
     number: 11,
@@ -224,6 +238,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "泰：小往大來，吉亨。",
     imageZhTW: "天地交，泰；後以財成天地之道，輔相天地之宜，以左右民。",
     interpretationZhTW: "泰卦象徵通泰安寧，天地交感，陰陽和諧。小人退去，君子到來，萬事亨通。",
+  nameZhTW: "泰",
+  traditionalNameTW: "地天泰",
   },
   {
     number: 12,
@@ -242,6 +258,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "否之匪人，不利君子貞，大往小來。",
     imageZhTW: "天地不交，否；君子以儉德闢難，不可榮以祿。",
     interpretationZhTW: "否卦象徵閉塞不通，天地不交，陰陽隔絕。君子退隱，小人當道，宜儉樸避難。",
+  nameZhTW: "否",
+  traditionalNameTW: "天地否",
   },
   {
     number: 13,
@@ -260,6 +278,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "同人於野，亨。利涉大川，利君子貞。",
     imageZhTW: "天與火，同人；君子以類族辨物。",
     interpretationZhTW: "同人卦象徵與人和同，天火同升，志同道合。在曠野中與人和同，光明正大，可成大事。",
+  nameZhTW: "同人",
+  traditionalNameTW: "天火同人",
   },
   {
     number: 14,
@@ -277,6 +297,9 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     interpretationEn: "Da You symbolizes great possession and abundance. Fire shines high in heaven, illuminating all. A yielding line in the place of honor receives support from all, bringing supreme success.",
     imageZhTW: "火在天上，大有；君子以遏惡揚善，順天休命。",
     interpretationZhTW: "大有卦象徵大豐收，火在天上，光明普照。柔居尊位，上下應之，萬物亨通。",
+  nameZhTW: "大有",
+  traditionalNameTW: "火天大有",
+  judgmentZhTW: "大有：元亨。",
   },
   {
     number: 15,
@@ -315,6 +338,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "豫：利建侯行師。",
     imageZhTW: "雷出地奮，豫；先王以作樂崇德，殷薦之上帝，以配祖考。",
     interpretationZhTW: "豫卦象徵歡樂愉悅，雷從地中奮起，萬物振奮。順勢而動，利於建功立業。",
+  nameZhTW: "豫",
+  traditionalNameTW: "雷地豫",
   },
   {
     number: 17,
@@ -413,6 +438,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "噬嗑：亨。利用獄。",
     imageZhTW: "雷電噬嗑；先王以明罰敕法。",
     interpretationZhTW: "噬嗑卦象徵咬合，口中有物阻隔，須咬斷方能合攏。雷電交加，剛柔並濟，象徵以刑罰明法度，去除障礙。",
+  nameZhTW: "噬嗑",
+  traditionalNameTW: "火雷噬嗑",
   },
   {
     number: 22,
@@ -511,6 +538,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "大畜：利貞，不家食吉，利涉大川。",
     imageZhTW: "天在山中，大畜；君子以多識前言往行，以畜其德。",
     interpretationZhTW: "大畜卦象徵大的蓄積，天在山中，蘊藏巨大能量。宜積蓄力量，學習前人智慧，厚積薄發。",
+  nameZhTW: "大畜",
+  traditionalNameTW: "山天大畜",
   },
   {
     number: 27,
@@ -570,6 +599,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "習坎：有孚，維心亨，行有尚。",
     imageZhTW: "水洊至，習坎；君子以常德行，習教事。",
     interpretationZhTW: "坎卦象徵重重險阻，水流不息，坎上加坎。以誠信之心面對危險，堅持正道則能通達。",
+  nameZhTW: "坎",
   },
   {
     number: 30,
@@ -605,11 +635,11 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     imageEn: "A lake on the mountain: the image of Influence. Thus the superior man encourages people to approach him by his readiness to receive them.",
     interpretationZh: "咸卦象征感应交流，山上有泽，泽水下润山体。以虚怀若谷之心感召他人，则亨通吉利。",
     interpretationEn: "Xian symbolizes mutual influence and attraction. A lake atop the mountain moistens it below. Openness and receptivity attract others.",
-    nameZhTW: "鹹",
-    traditionalNameTW: "澤山鹹",
-    judgmentZhTW: "鹹：亨，利貞，取女吉。",
-    imageZhTW: "山上有澤，鹹；君子以虛受人。",
-    interpretationZhTW: "鹹卦象徵感應交流，山上有澤，澤水下潤山體。以虛懷若谷之心感召他人，則亨通吉利。",
+    nameZhTW: "咸",
+    traditionalNameTW: "澤山咸",
+    judgmentZhTW: "咸：亨，利貞，取女吉。",
+    imageZhTW: "山上有澤，咸；君子以虛受人。",
+    interpretationZhTW: "咸卦象徵感應交流，山上有澤，澤水下潤山體。以虛懷若谷之心感召他人，則亨通吉利。",
   },
   {
     number: 32,
@@ -648,6 +678,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "遁：亨，小利貞。",
     imageZhTW: "天下有山，遁；君子以遠小人，不惡而嚴。",
     interpretationZhTW: "遁卦象徵退避隱遁，天下有山，山雖高卻不及天。小人勢力漸長，君子宜適時退讓，保全正道。",
+  nameZhTW: "遯",
+  traditionalNameTW: "天山遯",
   },
   {
     number: 34,
@@ -706,6 +738,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "明夷：利艱貞。",
     imageZhTW: "明入地中，明夷；君子以蒞眾，用晦而明。",
     interpretationZhTW: "明夷卦象徵光明受損，太陽沉入地下。處於黑暗逆境之中，宜韜光養晦，內心保持光明。",
+  nameZhTW: "明夷",
+  traditionalNameTW: "地火明夷",
   },
   {
     number: 37,
@@ -725,6 +759,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "家人：利女貞。",
     imageZhTW: "風自火出，家人；君子以言有物而行有恆。",
     interpretationZhTW: "家人卦象徵家庭，風從火中生出，火旺則風生。治家之道在於言行一致，持之以恆。",
+  nameZhTW: "家人",
   },
   {
     number: 38,
@@ -743,6 +778,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     traditionalNameTW: "火澤睽",
     imageZhTW: "上火下澤，睽；君子以同而異。",
     interpretationZhTW: "睽卦象徵乖離對立，火向上燃，澤水向下流，方向相背。小事可成，大事宜慎。君子求同存異。",
+  nameZhTW: "睽",
+  judgmentZhTW: "睽：小事吉。",
   },
   {
     number: 39,
@@ -760,6 +797,9 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     interpretationEn: "Jian symbolizes obstruction. Water on the mountain makes the path treacherous. Move toward the easy ground. Turn inward and cultivate virtue.",
     judgmentZhTW: "蹇：利西南，不利東北。利見大人，貞吉。",
     interpretationZhTW: "蹇卦象徵艱難險阻，山上有水，行路艱難。宜向平坦之處（西南）前進，反省自身，修養德行。",
+  nameZhTW: "蹇",
+  traditionalNameTW: "水山蹇",
+  imageZhTW: "山上有水，蹇；君子以反身修德。",
   },
   {
     number: 40,
@@ -778,6 +818,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "解：利西南，無所往，其來複吉。有攸往，夙吉。",
     imageZhTW: "雷雨作，解；君子以赦過宥罪。",
     interpretationZhTW: "解卦象徵解除困難，雷雨交作，陰霾散去。困難已解，宜寬恕過失，迅速回歸正常。",
+  nameZhTW: "解",
+  traditionalNameTW: "雷水解",
   },
   {
     number: 41,
@@ -816,6 +858,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     traditionalNameTW: "風雷益",
     imageZhTW: "風雷，益；君子以見善則遷，有過則改。",
     interpretationZhTW: "益卦象徵增益，風雷激盪，相互助長。損上益下，利於行動和冒險。見賢思齊，有過即改。",
+  nameZhTW: "益",
+  judgmentZhTW: "益：利有攸往，利涉大川。",
   },
   {
     number: 43,
@@ -835,6 +879,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "夬：揚於王庭，孚號，有厲，告自邑，不利即戎，利有攸往。",
     imageZhTW: "澤上於天，夬；君子以施祿及下，居德則忌。",
     interpretationZhTW: "夬卦象徵決斷突破，澤水升於天上，終將傾瀉而下。五陽決一陰，以正除邪，但須光明正大，不可訴諸武力。",
+  nameZhTW: "夬",
   },
   {
     number: 44,
@@ -854,6 +899,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "姤：女壯，勿用取女。",
     imageZhTW: "天下有風，姤；後以施命誥四方。",
     interpretationZhTW: "姤卦象徵不期而遇，天下有風，無所不至。一陰初生於五陽之下，陰柔勢力漸長，宜警惕防範。",
+  nameZhTW: "姤",
   },
   {
     number: 45,
@@ -873,6 +919,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "萃：亨。王假有廟，利見大人，亨，利貞。用大牲吉，利有攸往。",
     imageZhTW: "澤上於地，萃；君子以除戎器，戒不虞。",
     interpretationZhTW: "萃卦象徵聚集，澤水匯聚於地上。人心聚合，宜以誠敬之心祭祀，團結眾人共成大事。",
+  nameZhTW: "萃",
   },
   {
     number: 46,
@@ -892,6 +939,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "升：元亨，用見大人，勿恤，南征吉。",
     imageZhTW: "地中生木，升；君子以順德，積小以高大。",
     interpretationZhTW: "升卦象徵上升，木在地中生長向上。順應自然之德，積少成多，由小而大，循序漸進。",
+  nameZhTW: "升",
   },
   {
     number: 47,
@@ -911,6 +959,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "困：亨，貞，大人吉，無咎，有言不信。",
     imageZhTW: "澤無水，困；君子以致命遂志。",
     interpretationZhTW: "困卦象徵困窮，澤中無水，枯竭之象。君子身處困境，寧可捨命也要實現志向，言語不被信任時以行動證明。",
+  nameZhTW: "困",
   },
   {
     number: 48,
@@ -930,6 +979,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "井：改邑不改井，無喪無得，往來井井。汔至，亦未繘井，羸其瓶，兇。",
     imageZhTW: "木上有水，井；君子以勞民勸相。",
     interpretationZhTW: "井卦象徵水井，木上有水，汲水而上。井水不變，養育萬民。君子效法井德，勤勞利民，互助互勉。",
+  nameZhTW: "井",
   },
   {
     number: 49,
@@ -949,6 +999,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "革：己日乃孚，元亨利貞，悔亡。",
     imageZhTW: "澤中有火，革；君子以治歷明時。",
     interpretationZhTW: "革卦象徵變革，澤中有火，水火相激。變革需待時機成熟，方能取信於人，悔恨消亡。",
+  nameZhTW: "革",
   },
   {
     number: 50,
@@ -966,6 +1017,9 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     interpretationEn: "Ding symbolizes the caldron. Fire over wood cooks nourishment. The caldron is a vessel of state, representing renewal and consolidating one's destiny.",
     traditionalNameTW: "火風鼎",
     interpretationZhTW: "鼎卦象徵鼎器，木上有火，烹飪養賢。鼎為國之重器，象徵革故鼎新，端正位置以凝聚天命。",
+  nameZhTW: "鼎",
+  judgmentZhTW: "鼎：元吉，亨。",
+  imageZhTW: "木上有火，鼎；君子以正位凝命。",
   },
   {
     number: 51,
@@ -985,6 +1039,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "震：亨。震來虩虩，笑言啞啞。震驚百里，不喪匕鬯。",
     imageZhTW: "洊雷，震；君子以恐懼修省。",
     interpretationZhTW: "震卦象徵雷震，重雷疊至，震動驚懼。震後能笑，說明內心鎮定。君子因恐懼而反省修身。",
+  nameZhTW: "震",
   },
   {
     number: 52,
@@ -1003,6 +1058,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     traditionalNameTW: "艮為山",
     judgmentZhTW: "艮其背，不獲其身，行其庭，不見其人，無咎。",
     interpretationZhTW: "艮卦象徵止息，兩山重疊，靜止不動。止於背則不見身，行於庭則不見人，各安其位則無咎。",
+  nameZhTW: "艮",
+  imageZhTW: "兼山，艮；君子以思不出其位。",
   },
   {
     number: 53,
@@ -1081,6 +1138,8 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "旅：小亨，旅貞吉。",
     imageZhTW: "山上有火，旅；君子以明慎用刑而不留獄。",
     interpretationZhTW: "旅卦象徵旅行在外，山上有火，火勢不久留。旅途中小事亨通，堅守正道則吉，宜謹慎行事，不可久留一處。",
+  nameZhTW: "旅",
+  traditionalNameTW: "火山旅",
   },
   {
     number: 57,
@@ -1100,6 +1159,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "巽：小亨，利有攸往，利見大人。",
     imageZhTW: "隨風，巽；君子以申命行事。",
     interpretationZhTW: "巽卦象徵風，柔順而滲透。兩風相隨，無孔不入，以柔克剛，循序漸進方能成事。",
+  nameZhTW: "巽",
   },
   {
     number: 58,
@@ -1179,6 +1239,7 @@ export const HEXAGRAM_DATA: HexagramSEOData[] = [
     judgmentZhTW: "中孚：豚魚吉，利涉大川，利貞。",
     imageZhTW: "澤上有風，中孚；君子以議獄緩死。",
     interpretationZhTW: "中孚卦象徵內心的誠信，風吹澤上，感化萬物。以至誠之心待人，即使豬魚之微也能感通，利於涉險。",
+  nameZhTW: "中孚",
   },
   {
     number: 62,

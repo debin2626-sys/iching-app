@@ -77,7 +77,7 @@ interface HexagramData {
 }
 
 /* ── 获取卦象数据 hook ── */
-function useHexagramData(hexNum: number | null) {
+function useHexagramData(hexNum: number | null, locale: string = 'zh') {
   const [data, setData] = useState<HexagramData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -86,7 +86,7 @@ function useHexagramData(hexNum: number | null) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/hexagram/${num}`);
+      const res = await fetch(`/api/hexagram/${num}?locale=${locale}`);
       if (!res.ok) throw new Error(`Failed to load hexagram (${res.status})`);
       const json = await res.json();
       setData(json);
@@ -95,7 +95,7 @@ function useHexagramData(hexNum: number | null) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     if (hexNum && hexNum >= 1 && hexNum <= 64) {
@@ -452,7 +452,7 @@ function ResultInner() {
       : null;
 
   /* 获取卦辞数据 */
-  const { data: hexData, loading: hexLoading, error: hexError } = useHexagramData(hexNum);
+  const { data: hexData, loading: hexLoading, error: hexError } = useHexagramData(hexNum, locale);
 
   /* 每日限制 banner */
   const { data: session } = useSession();
