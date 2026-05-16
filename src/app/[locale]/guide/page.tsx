@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { GUIDE_ARTICLES } from '@/data/guide';
-import { SITE_URL, getBaseUrl, getAlternateLanguages } from '@/lib/seo';
+import { getBaseUrl, getAlternateLanguages } from '@/lib/seo';
 
 export async function generateMetadata({
   params,
