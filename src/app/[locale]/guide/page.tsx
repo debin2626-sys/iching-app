@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { GUIDE_ARTICLES } from '@/data/guide';
-import { getAlternateLanguages } from '@/lib/seo';
+import { SITE_URL, getBaseUrl, getAlternateLanguages } from '@/lib/seo';
 
 export async function generateMetadata({
   params,
@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isEn = locale === 'en';
-  const canonical = `https://51yijing.com/${locale === 'zh' ? '' : locale + '/'}guide`;
+  const canonical = getBaseUrl(locale) + '/guide';
 
   const title = isEn
     ? 'I Ching Beginner Guide — Learn the Basics | 51yijing.com'

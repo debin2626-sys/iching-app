@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getAlternateLanguages } from '@/lib/seo';
+import { SITE_URL, getBaseUrl, getAlternateLanguages } from '@/lib/seo';
 import { GuideArticleLayout } from '@/components/guide/GuideArticleLayout';
 
 export async function generateMetadata({
@@ -11,7 +11,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const isEn = locale === 'en';
   const path = `${locale === 'zh' ? '' : locale + '/'}guide/how-to-divine`;
-  const canonical = `https://51yijing.com/${path}`;
+  const canonical = getBaseUrl(locale) + '/guide/how-to-divine';
 
   const title = isEn
     ? 'How to Cast a Hexagram — I Ching Divination Methods | 51yijing.com'

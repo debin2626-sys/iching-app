@@ -40,14 +40,14 @@ export function HomeJsonLd({ locale }: { locale: string }) {
     url: SITE_URL,
     description,
     inLanguage: getInLanguage(locale),
-    potentialAction: {
+    potentialAction: [{
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${SITE_URL}${getLocalePrefix(locale)}/hexagrams?q={search_term_string}`,
+        urlTemplate: `${SITE_URL}/${locale}/hexagrams?q={search_term_string}`,
       },
       'query-input': 'required name=search_term_string',
-    },
+    }],
   };
 
   const orgData = {

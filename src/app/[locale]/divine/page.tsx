@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
-import { getBaseUrl, getAlternateLanguages } from '@/lib/seo';
+import { SITE_URL, getBaseUrl } from '@/lib/seo';
 import HomeNavBar from '@/components/home/HomeNavBar';
 import DivineForm from './DivineForm';
 
@@ -19,7 +19,12 @@ export async function generateMetadata({
     description: t('metaDescription'),
     alternates: {
       canonical,
-      languages: getAlternateLanguages(),
+      languages: {
+        'zh-Hans': `${SITE_URL}/zh/divine`,
+        'zh-Hant': `${SITE_URL}/zh-TW/divine`,
+        'en': `${SITE_URL}/en/divine`,
+        'x-default': `${SITE_URL}/zh/divine`,
+      },
     },
     openGraph: {
       title: t('metaTitle'),
