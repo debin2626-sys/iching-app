@@ -2,11 +2,11 @@
  * Load a subset of Noto Serif SC (Bold) for Satori OG image rendering.
  *
  * Strategy:
- * 1. Try to load from local file (Node.js runtime only — via eval to avoid Turbopack static analysis)
+ * 1. Try to load from local file (Node.js runtime only)
  * 2. Fall back to Google Fonts subset API
  *
- * Edge-safe: uses indirect eval to load 'fs' and 'path' only when needed,
- * so Edge runtimes / Turbopack don't crash at build time.
+ * Edge-safe: uses eval to bypass Turbopack's static analysis of Node APIs,
+ * so the module can be imported in Edge runtimes without crashing at module level.
  *
  * The local font TTF must be at public/fonts/og-noto-serif-sc-bold.ttf.
  */
@@ -15,17 +15,20 @@ const LOCAL_FONT_RELATIVE = 'public/fonts/og-noto-serif-sc-bold.ttf';
 
 async function tryLoadLocal(): Promise<ArrayBuffer | null> {
   try {
-    // Use indirect eval to bypass Turbopack / bundler static analysis
-    // that would otherwise see process.cwd() / fs import as build-time errors
-    const nodeRequire = eval('require');
-    const path = nodeRequire('path');
-    const fs = nodeRequire('fs');
-    const cwd = process.cwd();
-    const fontPath = path.join(cwd, LOCAL_FONT_RELATIVE);
-    if (fs.existsSync(fontPath)) {
-      const buf = fs.readFileSync(fontPath);
-      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
-    }
+    // Use eval to bypass Turbopack static analysis of process.cwd() / require('fs')
+    return await eval(`
+      (async () => {
+        const path = require('path');
+        const fs = require('fs');
+        const cwd = process.cwd();
+        const fontPath = path.join(cwd, '${LOCAL_FONT_RELATIVE}');
+        if (fs.existsSync(fontPath)) {
+          const buf = fs.readFileSync(fontPath);
+          return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+        }
+        return null;
+      })()
+    `);
   } catch {
     // Edge runtime — fs/path not available, fall through
   }
