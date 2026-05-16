@@ -71,10 +71,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // DailyLesson detail pages — query DB for all published lessons
-  const lessons = await prisma.dailyLesson.findMany({
-    select: { school: true, slug: true, locale: true, updatedAt: true },
-    orderBy: [{ school: 'asc' }, { slug: 'asc' }, { locale: 'asc' }],
-  });
+  let lessons: Array<{ school: string; slug: string; locale: string; updatedAt: Date }> = [];
+  try {
+    lessons = await prisma.dailyLesson.findMany({
+      select: { school: true, slug: true, locale: true, updatedAt: true },
+      orderBy: [{ school: 'asc' }, { slug: 'asc' }, { locale: 'asc' }],
+    });
+  } catch {
+    // CI/build environments may not have a database; skip daily lessons
+    console.warn('[sitemap] Database unavailable, skipping dailyLesson entries');
+  }
 
   // Group by school+slug to build per-slug locale sets
   const slugsByKey = new Map<string, { locales: Set<string>; maxUpdatedAt: Date }>();
