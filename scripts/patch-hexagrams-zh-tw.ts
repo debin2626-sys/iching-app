@@ -49,7 +49,7 @@ const TRADITIONAL_NAMES_TW: Record<number, string> = {
 
 function main() {
   const filePath = path.join(process.cwd(), 'src/data/hexagrams.ts');
-  let content = fs.readFileSync(filePath, 'utf-8');
+  const content = fs.readFileSync(filePath, 'utf-8');
 
   // Parse all hexagram blocks to identify which ones need patching
   // We'll work on the raw text: find each hexagram object block,
@@ -65,7 +65,8 @@ function main() {
   let hasImageTW = false;
   let hasInterpretationTW = false;
   let inHexagramObject = false;
-  let braceDepth = 0;
+  const lineContent = '';
+  const braceDepth = 0;
   
   // Parse and patch line by line
   let i = 0;

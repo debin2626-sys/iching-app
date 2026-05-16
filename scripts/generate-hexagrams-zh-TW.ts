@@ -413,7 +413,7 @@ function main() {
     .sort();
 
   let totalHex = 0;
-  let errors: string[] = [];
+  const errors: string[] = [];
 
   // 1. All fields present
   for (const file of twFiles) {

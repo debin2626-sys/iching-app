@@ -10,7 +10,6 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isEn = locale === 'en';
-  const path = `${locale === 'zh' ? '' : locale + '/'}guide/changing-lines`;
   const canonical = getBaseUrl(locale) + '/guide/changing-lines';
 
   const title = isEn
