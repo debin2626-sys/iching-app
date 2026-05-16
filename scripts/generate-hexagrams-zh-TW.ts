@@ -15,6 +15,7 @@ import * as OpenCC from 'opencc-js';
 let _s2twp: ((text: string) => string) | null = null;
 function s2twp(text: string): string {
   if (!_s2twp) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     _s2twp = OpenCC.ConverterFactory(OpenCC.Locale.from.cn, (OpenCC.Locale.to as any).twp);
   }
   return _s2twp(text);

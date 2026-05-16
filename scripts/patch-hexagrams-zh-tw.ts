@@ -13,6 +13,7 @@ import * as OpenCC from 'opencc-js';
 let _s2tw: ((text: string) => string) | null = null;
 function s2tw(text: string): string {
   if (!_s2tw) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     _s2tw = OpenCC.ConverterFactory(OpenCC.Locale.from.cn, (OpenCC.Locale.to as any).twp);
   }
   return _s2tw(text);
