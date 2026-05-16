@@ -75,6 +75,7 @@ export default function HexagramHero({
   hexagramNumber,
 }: HexagramHeroProps) {
   const isZh = locale === "zh" || locale === "zh-TW";
+  const isEn = locale === "en";
   const hexLocale = parseHexagramLocale(locale, "zh");
   const name = pickHexagramName(data, hexLocale);
   const upper = TRIGRAM_MAP[data.symbol.slice(3, 6)] || "?";
@@ -114,7 +115,7 @@ export default function HexagramHero({
           {name}
         </h1>
         <p className="text-lg text-[var(--theme-text-muted)] mt-1">
-          {data.nameEn}
+          {isEn ? data.nameZh : data.nameEn}
         </p>
         <p className="text-sm text-[var(--theme-text-secondary)] mt-2">
           {isZh

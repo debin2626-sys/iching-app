@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { SITE_URL, SITE_NAME, getLocalizedText, getAlternateLanguages } from '@/lib/seo';
+import { SITE_NAME, getLocalizedText, getAlternateLanguages, getBaseUrl } from '@/lib/seo';
 import PrivacyContent from '@/components/legal/PrivacyContent';
 
 export async function generateMetadata({
@@ -9,6 +9,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const canonical = getBaseUrl(locale) + '/privacy';
 
   const title = getLocalizedText(
     locale,
@@ -28,6 +29,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
+      canonical,
       languages: getAlternateLanguages('/privacy'),
     },
     openGraph: {
@@ -35,7 +37,7 @@ export async function generateMetadata({
       description,
       type: 'website',
       siteName: SITE_NAME,
-      url: `${SITE_URL}/${locale === 'zh' ? '' : locale + '/'}privacy`,
+      url: canonical,
     },
   };
 }

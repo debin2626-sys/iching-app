@@ -68,7 +68,36 @@ interface ModernAppCard {
   content: string;
 }
 
-function parseModernApplication(text: string): ModernAppCard[] {
+function parseModernApplication(text: string, isEnglish = false): ModernAppCard[] {
+  if (isEnglish) {
+    const enSections: { pattern: RegExp; icon: string; title: string }[] = [
+      { pattern: /\b(?:In (?:one's )?career|Career-wise|Professionally)[,:]?\s*/i, icon: "💼", title: "Career" },
+      { pattern: /\b(?:In (?:(?:one's )?)?relationships?|In love|Romantically|Emotionally)[,:]?\s*/i, icon: "❤️", title: "Relationships" },
+      { pattern: /\b(?:In finances?|Financially|In (?:terms of )?money|(?:For|Regarding) (?:money|wealth|finances?))[,:]?\s*/i, icon: "💰", title: "Finances" },
+      { pattern: /\b(?:In health|Health-wise|For (?:one's )?health|Regarding health)[,:]?\s*/i, icon: "🏥", title: "Health" },
+    ];
+
+    const cards: ModernAppCard[] = [];
+    const positions: { idx: number; icon: string; title: string; matchEnd: number }[] = [];
+    for (const sec of enSections) {
+      const match = sec.pattern.exec(text);
+      if (match) {
+        positions.push({ idx: match.index, icon: sec.icon, title: sec.title, matchEnd: match.index + match[0].length });
+      }
+    }
+    positions.sort((a, b) => a.idx - b.idx);
+
+    for (let i = 0; i < positions.length; i++) {
+      const start = positions[i].matchEnd;
+      const end = i + 1 < positions.length ? positions[i + 1].idx : text.length;
+      const content = text.slice(start, end).trim().replace(/[.;]\s*$/, '');
+      if (content) {
+        cards.push({ icon: positions[i].icon, title: positions[i].title, content });
+      }
+    }
+    return cards;
+  }
+
   const iconMap: Record<string, string> = {
     "事业": "💼",
     "感情": "❤️",
@@ -220,7 +249,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
                 {name}
               </h1>
               <p className="text-lg text-[var(--theme-text-muted)] mt-1">
-                {data.nameEn}
+                {isEn ? data.nameZh : data.nameEn}
               </p>
               <p className="text-sm text-[var(--theme-text-secondary)] mt-2">
                 {isZhUI
@@ -326,7 +355,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
         {/* Modern Application */}
         {(f("modernApplication")) && (() => {
           const text = f<string>("modernApplication") || "";
-          const cards = parseModernApplication(text);
+          const cards = parseModernApplication(text, isEn);
           return (
             <section className="mb-8">
               <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelModernApp}</h2>
