@@ -25,7 +25,7 @@ export function getCanonicalUrl(locale: string, path: string = ''): string {
 
 export function getAlternateLanguages(path: string = '') {
   return {
-    'zh': `${SITE_URL}${path}`,
+    'zh': `${SITE_URL}/zh${path}`,
     'zh-TW': `${SITE_URL}/zh-TW${path}`,
     'en': `${SITE_URL}/en${path}`,
     'x-default': `${SITE_URL}${path}`,

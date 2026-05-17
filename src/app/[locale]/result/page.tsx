@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import ResultContent from '@/components/result/ResultContent';
-import { getLocalizedText } from '@/lib/seo';
+import { getLocalizedText, getAlternateLanguages } from '@/lib/seo';
 
 export async function generateMetadata({
   params,
@@ -23,6 +23,9 @@ export async function generateMetadata({
       'View your I Ching divination result with AI-powered interpretation.',
       '查看你的易經占卜結果，AI智慧解讀卦象含義。'
     ),
+    alternates: {
+      languages: getAlternateLanguages('/result'),
+    },
     robots: {
       index: false,
       follow: true,
