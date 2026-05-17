@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Noto_Serif_SC } from "next/font/google";
 import AuthProvider from "@/components/AuthProvider";
 import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { getLocale } from "next-intl/server";
+import "@fontsource/noto-serif-sc/chinese-simplified-400.css";
+import "@fontsource/noto-serif-sc/chinese-simplified-700.css";
+import "@fontsource/noto-serif-sc/latin-400.css";
+import "@fontsource/noto-serif-sc/latin-700.css";
 import "./globals.css";
-
-const notoSerifSC = Noto_Serif_SC({
-  variable: "--font-noto-serif-sc",
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const SITE_URL = 'https://51yijing.com';
 
@@ -78,7 +74,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${notoSerifSC.variable} antialiased`}
+        className={`antialiased`}
       >
         <GoogleAnalytics />
         <WebVitalsReporter />

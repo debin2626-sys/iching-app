@@ -80,6 +80,7 @@
   --cinnabar-bright: #a63000;
 
   /* ── 字体变量 ── */
+  --font-noto-serif-sc: 'Noto Serif SC';
   --font-display: 'LXGW WenKai Screen', 'LXGW WenKai', var(--font-noto-serif-sc, 'Noto Serif SC'), 'STKaiti', serif;
   --font-body: 'LXGW WenKai Screen', 'LXGW WenKai', var(--font-noto-serif-sc, 'Noto Serif SC'), system-ui, sans-serif;
 
