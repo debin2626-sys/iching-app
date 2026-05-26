@@ -25,7 +25,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const data = await getDailyLessonBySlug(SCHOOL, slug, locale);
-  if (!data) return {};
+  if (!data) notFound();
 
   const { lesson } = data;
   const t = await getTranslations({ locale, namespace: 'Daily' });
@@ -94,7 +94,7 @@ export default async function DaoistLessonPage({
   const breadcrumbItems = [
     { label: t('breadcrumbHome'), href: '/' },
     { label: t('breadcrumbDaily'), href: '/daily' },
-    { label: t('breadcrumbDaoist'), href: '/daily/daoist' },
+    { label: t('breadcrumbDaoist'), href: '/daily?school=daoist' },
     { label: lesson.title },
   ];
 

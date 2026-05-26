@@ -23,7 +23,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const result = await getDailyLessonBySlug('yijing', slug, locale);
 
-  if (!result) return { title: 'Not Found' };
+  if (!result) notFound();
 
   const { lesson } = result;
   const t = await getTranslations({ locale, namespace: 'Daily' });
@@ -105,7 +105,7 @@ export default async function YijingDailyLessonPage({
         items={[
           { label: t('breadcrumbHome'), href: '/' },
           { label: t('breadcrumbDaily'), href: '/daily' },
-          { label: t('breadcrumbYijing'), href: '/daily/yijing' },
+          { label: t('breadcrumbYijing'), href: '/daily?school=yijing' },
           { label: lesson.title },
         ]}
       />

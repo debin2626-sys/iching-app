@@ -82,12 +82,12 @@ export default function DailyLessonCard({ lesson, school, dayIndex }: DailyLesso
         {/* Header */}
         <div className="flex items-start justify-between">
           <div>
-            <p
+            <h1
               className="text-xl"
               style={{ fontFamily: "var(--font-display)", color: "var(--color-gold)" }}
             >
               {t("cardHeader", { dayIndex, title: lesson.title })}
-            </p>
+            </h1>
             {lesson.subtitle && (
               <p
                 className="text-lg mt-1"
