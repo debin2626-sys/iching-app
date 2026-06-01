@@ -14,14 +14,72 @@ const securityHeaders: Record<string, string> = {
     "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.deepseek.com https://api.openai.com https://www.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.analytics.google.com https://cloudflareinsights.com https://challenges.cloudflare.com https://www.google.com; frame-src 'self' https://challenges.cloudflare.com; worker-src blob:;",
 };
 
+function applySecurityHeaders(response: NextResponse): void {
+  for (const [key, value] of Object.entries(securityHeaders)) {
+    response.headers.set(key, value);
+  }
+}
+
 export default function middleware(request: NextRequest) {
-  // Skip i18n redirect for API routes and SEO files — they don't need locale prefixes
-  const pathname = request.nextUrl.pathname;
-  if (pathname.startsWith('/api/') || pathname === '/sitemap.xml' || pathname === '/robots.txt') {
-    const response = NextResponse.next();
-    for (const [key, value] of Object.entries(securityHeaders)) {
-      response.headers.set(key, value);
+  const host = request.headers.get('host')?.toLowerCase() ?? '';
+  const isCn =
+    host === '51yijing.cn' ||
+    host === 'www.51yijing.cn';
+
+  // ── .cn site: host-based routing ──────────────────────────────
+  if (isCn) {
+    const pathname = request.nextUrl.pathname;
+
+    // 1) Block functional routes → 404
+    const blockedPaths = ['/divine', '/auth', '/account', '/pricing', '/result'];
+    if (blockedPaths.some((p) => pathname.startsWith(p))) {
+      return new NextResponse(null, { status: 404 });
     }
+
+    // 2) Skip API and non-locale static routes
+    if (
+      pathname.startsWith('/api/') ||
+      pathname === '/sitemap_cn.xml' ||
+      pathname === '/robots.txt' ||
+      pathname.match(/^\/([a-f0-9]{32}|BingSiteAuth\.xml)\.txt$/) ||
+      pathname.match(/^\/[a-f0-9]{32}\.txt$/)
+    ) {
+      // Allow these through without locale prefix
+      const response = NextResponse.next();
+      response.headers.set('x-render-mode', 'study');
+      response.headers.set('x-site-host', 'cn');
+      applySecurityHeaders(response);
+      return response;
+    }
+
+    // 3) Force locale=zh — redirect /zh-TW and /en to /
+    if (
+      pathname.startsWith('/zh-TW') ||
+      pathname.startsWith('/en')
+    ) {
+      // Redirect to the same path under / (default zh locale)
+      const relativePath = pathname.replace(/^\/(zh-TW|en)/, '') || '/';
+      return NextResponse.redirect(new URL(relativePath, request.url), 301);
+    }
+
+    // 4) For paths that already start with /zh — keep locale prefix
+    // For all .cn requests, run intl middleware then inject headers
+    const response = NextResponse.next();
+    response.headers.set('x-render-mode', 'study');
+    response.headers.set('x-site-host', 'cn');
+    applySecurityHeaders(response);
+    return response;
+  }
+
+  // ── .com site: existing logic unchanged ────────────────────────
+  const pathname = request.nextUrl.pathname;
+  if (
+    pathname.startsWith('/api/') ||
+    pathname === '/sitemap.xml' ||
+    pathname === '/robots.txt'
+  ) {
+    const response = NextResponse.next();
+    applySecurityHeaders(response);
     return response;
   }
 
@@ -36,19 +94,15 @@ export default function middleware(request: NextRequest) {
         permanentRedirect.headers.set(key, value);
       }
     });
-    for (const [key, value] of Object.entries(securityHeaders)) {
-      permanentRedirect.headers.set(key, value);
-    }
+    applySecurityHeaders(permanentRedirect);
     return permanentRedirect;
   }
 
-  for (const [key, value] of Object.entries(securityHeaders)) {
-    response.headers.set(key, value);
-  }
-
+  applySecurityHeaders(response);
   return response;
 }
 
 export const config = {
-  matcher: '/((?!_next/static|_next/image|fonts/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+  matcher:
+    '/((?!_next/static|_next/image|fonts/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
 };

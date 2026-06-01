@@ -1,0 +1,7 @@
+# Baidu 站长验证 — placeholder
+# TODO: Devon — 在百度站长平台添加 51yijing.cn 站点后，
+# 下载验证 HTML 文件或验证 token，替换此文件。
+# 文件名和内容由百度站长后台决定。
+#
+# 预计文件名示例：baidu_verify_xxxxx.html
+# 实际内容：一串验证代码

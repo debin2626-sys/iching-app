@@ -1,4 +1,4 @@
-import { SITE_URL, SITE_NAME, SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getLocalizedText, getLocalePrefix } from '@/lib/seo';
+import { getSiteHost, CN_SITE_URL, SITE_URL, SITE_NAME, SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getLocalizedText, getLocalePrefix } from '@/lib/seo';
 import { HEXAGRAM_DATA, type HexagramSEOData } from '@/data/hexagrams';
 
 interface JsonLdProps {
@@ -27,6 +27,47 @@ function getInLanguage(locale: string): string {
   if (locale === 'zh-TW') return 'zh-TW';
   if (locale === 'en') return 'en';
   return 'zh-CN';
+}
+
+/**
+ * .cn 学习站结构化数据：Organization + WebSite + Article (study mode)
+ * 两站之间用 sameAs 互引
+ */
+export function StudySiteJsonLd({ locale }: { locale: string }) {
+  const websiteData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: '易经学习',
+    alternateName: '51yijing.cn',
+    url: CN_SITE_URL,
+    description: '易经六十四卦在线学习平台。卦辞、爻辞、白话翻译、心理学映射，系统学习易经智慧。',
+    inLanguage: 'zh-CN',
+    sameAs: [SITE_URL, 'https://github.com/debin2626-sys/iching-app'],
+    potentialAction: [{
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${CN_SITE_URL}/hexagrams?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    }],
+  };
+
+  const orgData = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: '51yijing.cn',
+    url: CN_SITE_URL,
+    description: '易经学习平台',
+    sameAs: [SITE_URL],
+  };
+
+  return (
+    <>
+      <JsonLdScript data={websiteData} />
+      <JsonLdScript data={orgData} />
+    </>
+  );
 }
 
 /** WebSite + Organization schema for homepage */
