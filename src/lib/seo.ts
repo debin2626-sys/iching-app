@@ -3,9 +3,11 @@
  *
  * .com (海外): 完整功能站
  * .cn  (国内): 简中学习站, 不含付费/登录/占卜功能
+ *
+ * NOTE: This file must NOT import from 'next/headers' to avoid
+ * build errors when imported by client components.
+ * For server-only site detection, use lib/server-seo.ts instead.
  */
-
-import { headers } from 'next/headers';
 
 export const SITE_NAME = '51yijing.com';
 export const SITE_URL = 'https://51yijing.com';
@@ -20,36 +22,6 @@ export const SITE_DESC_ZH_TW = '線上易經占卜，AI智慧解讀卦象。三�
 /** .cn learning site title/description */
 export const CN_SITE_TITLE_ZH = '易经学习 | 六十四卦详解 — 51yijing.cn';
 export const CN_SITE_DESC_ZH = '易经六十四卦在线学习平台。卦辞、爻辞、白话翻译、心理学映射，系统学习易经智慧。';
-
-/**
- * Determine which site we're on based on the x-site-host header
- * injected by middleware.ts — falls back to 'com' for .com and local dev.
- */
-export function getSiteHost(): 'com' | 'cn' {
-  // Next.js headers() is async — but this runs at build time for SSG too.
-  // At build time or when headers() isn't available, default to 'com'.
-  try {
-    const headersList = headers();
-    // headers() returns a ReadonlyHeaders — we can get the value synchronously
-    const siteHost = headersList.get('x-site-host');
-    return siteHost === 'cn' ? 'cn' : 'com';
-  } catch {
-    // Fallback: build time or server component without request context
-    return 'com';
-  }
-}
-
-/**
- * Get the canonical URL for the current site.
- * - .cn pages canonical → https://51yijing.cn/PATH
- * - .com pages canonical → https://51yijing.com/PATH (unchanged)
- */
-export function getCanonicalUrl(locale: string, path: string = ''): string {
-  const siteHost = getSiteHost();
-  const baseUrl = siteHost === 'cn' ? CN_SITE_URL : SITE_URL;
-  const localePrefix = siteHost === 'cn' ? '' : `/${locale}`;
-  return `${baseUrl}${localePrefix}${path}`;
-}
 
 /**
  * Generate base URL for a given locale (for .com backward compat).
@@ -67,21 +39,10 @@ export function getLocalePrefix(locale: string): string {
 
 /**
  * Generate hreflang alternate URLs.
- * - .cn site: currently does NOT output hreflang (will be added at 6/3 merge)
- * - .com site: returns zh, zh-TW, en alternatives (unchanged)
- *
- * TODO: After 6/3 merge, .cn pages should also link to .com alternatives
- * and vice versa.
+ * NOTE: This is a static function — use with server-seo.ts getSiteHost() for .cn detection.
+ * For .cn pages, pass a flag or use server-seo.ts getAlternateLanguages() instead.
  */
 export function getAlternateLanguages(path: string = '') {
-  const siteHost = getSiteHost();
-
-  // .cn: no hreflang until 6/3 merge
-  if (siteHost === 'cn') {
-    return {};
-  }
-
-  // .com: existing behavior
   return {
     'zh': `${SITE_URL}/zh${path}`,
     'zh-TW': `${SITE_URL}/zh-TW${path}`,

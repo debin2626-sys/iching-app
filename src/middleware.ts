@@ -62,13 +62,24 @@ export default function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL(relativePath, request.url), 301);
     }
 
-    // 4) For paths that already start with /zh — keep locale prefix
-    // For all .cn requests, run intl middleware then inject headers
-    const response = NextResponse.next();
-    response.headers.set('x-render-mode', 'study');
-    response.headers.set('x-site-host', 'cn');
-    applySecurityHeaders(response);
-    return response;
+    // 4) Rewrite paths under /zh locale prefix for proper routing
+    // Paths already starting with /zh pass through; all others get /zh prefix via rewrite
+    if (pathname.startsWith('/zh')) {
+      const response = NextResponse.next();
+      response.headers.set('x-render-mode', 'study');
+      response.headers.set('x-site-host', 'cn');
+      applySecurityHeaders(response);
+      return response;
+    }
+
+    // Rewrite to /zh prefix — keeps address bar clean (rewrite, not redirect)
+    const zhUrl = new URL(`/zh${pathname}`, request.url);
+    zhUrl.search = request.nextUrl.search;
+    const rewriteResponse = NextResponse.rewrite(zhUrl);
+    rewriteResponse.headers.set('x-render-mode', 'study');
+    rewriteResponse.headers.set('x-site-host', 'cn');
+    applySecurityHeaders(rewriteResponse);
+    return rewriteResponse;
   }
 
   // ── .com site: existing logic unchanged ────────────────────────
