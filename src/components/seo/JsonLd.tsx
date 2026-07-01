@@ -1,4 +1,5 @@
-import { getSiteHost, CN_SITE_URL, SITE_URL, SITE_NAME, SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getLocalizedText, getLocalePrefix } from '@/lib/seo';
+import { getSiteHost } from '@/lib/server-seo';
+import { CN_SITE_URL, SITE_URL, SITE_NAME, SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getLocalizedText, getLocalePrefix } from '@/lib/seo';
 import { HEXAGRAM_DATA, type HexagramSEOData } from '@/data/hexagrams';
 
 interface JsonLdProps {

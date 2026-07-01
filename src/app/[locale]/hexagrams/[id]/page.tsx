@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 import { HEXAGRAM_DATA, getHexagramByNumber } from '@/data/hexagrams';
 import { getHexagramFullData } from '@/lib/hexagram-data';
 import { HexagramArticleJsonLd, HexagramFaqJsonLd, HexagramBreadcrumbJsonLd } from '@/components/seo/JsonLd';
-import { SITE_URL, CN_SITE_URL, getCanonicalUrl, getAlternateLanguages } from '@/lib/seo';
+import { SITE_URL, CN_SITE_URL, getAlternateLanguages } from '@/lib/seo';
 import HexagramDetailContent from '@/components/hexagrams/HexagramDetailContent';
 import HexagramHero from '@/components/hexagrams/HexagramHero';
 import StudyTemplate from '@/components/study/StudyTemplate';
