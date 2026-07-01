@@ -2,11 +2,11 @@ import type { MetadataRoute } from 'next';
 import { HEXAGRAM_DATA } from '@/data/hexagrams';
 import { routing } from '@/i18n/routing';
 import { prisma } from '@/lib/prisma';
-import { CN_SITE_URL } from '@/lib/seo';
 
 export const revalidate = 3600;
 
 const SITE_URL = 'https://51yijing.com';
+const CN_SITE_URL = 'https://51yijing.cn';
 
 /**
  * Build the full 4-entry hreflang cluster for hexagram pages.
