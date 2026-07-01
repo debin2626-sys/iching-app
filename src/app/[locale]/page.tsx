@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { HomeJsonLd, HomeFaqJsonLd } from '@/components/seo/JsonLd';
-import { SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getBaseUrl, getAlternateLanguages, getLocalizedText } from '@/lib/seo';
+import { SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getAlternateLanguages, getLocalizedText } from '@/lib/seo';
+import { getCanonicalUrl } from '@/lib/server-seo';
 import HomeNavBar from '@/components/home/HomeNavBar';
 import SampleReadingClient from '@/components/home/SampleReading';
 import { SampleReadingSectionHeader, SampleReadingCardContent } from '@/components/home/SampleReadingContent';
@@ -37,7 +38,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const canonical = getBaseUrl(locale);
+  const canonical = await getCanonicalUrl(`/${locale}`);
 
   const title = getLocalizedText(
     locale,
