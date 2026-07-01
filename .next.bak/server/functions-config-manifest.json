@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "functions": {
-    "/api/daily-share-image": {},
-    "/api/share-image": {}
-  }
-}

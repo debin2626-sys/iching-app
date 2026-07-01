@@ -1,3 +1,0 @@
-module.exports=[30611,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(77090);a.n(d("[project]/.openclaw/workspace/developer/iching-app/node_modules/.pnpm/next@16.1.7_@babel+core@7.29.0_react-dom@19.2.3_react@19.2.3__react@19.2.3/node_modules/next/dist/client/components/builtin/global-error.js <module evaluation>"))},56232,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(77090);a.n(d("[project]/.openclaw/workspace/developer/iching-app/node_modules/.pnpm/next@16.1.7_@babel+core@7.29.0_react-dom@19.2.3_react@19.2.3__react@19.2.3/node_modules/next/dist/client/components/builtin/global-error.js"))},87522,a=>{"use strict";a.i(30611);var b=a.i(56232);a.n(b)}];
-
-//# sourceMappingURL=3758a_next_dist_client_components_builtin_global-error_ba098afb.js.map

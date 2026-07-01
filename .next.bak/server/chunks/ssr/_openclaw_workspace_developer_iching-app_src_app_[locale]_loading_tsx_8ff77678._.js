@@ -1,3 +1,0 @@
-module.exports=[56645,a=>{"use strict";var b=a.i(39431),c=a.i(37576);function d(){let a=(0,c.useTranslations)("Loading");return(0,b.jsxs)("div",{className:"min-h-screen flex flex-col items-center justify-center bg-[var(--bg)]",children:[(0,b.jsx)("div",{className:"taichi-rotate mb-8",children:(0,b.jsx)("div",{className:"taichi-symbol"})}),(0,b.jsx)("p",{className:"glow-text text-lg tracking-[0.3em] font-title animate-pulse-glow",children:a("text")}),(0,b.jsx)("div",{className:"mt-6 flex items-center gap-2 text-amber-600/30 text-xs tracking-[0.5em]",children:"䷀ ䷁ ䷂ ䷃"})]})}a.s(["default",()=>d])}];
-
-//# sourceMappingURL=_openclaw_workspace_developer_iching-app_src_app_%5Blocale%5D_loading_tsx_8ff77678._.js.map
