@@ -23,12 +23,6 @@ export const CN_SITE_DESC_ZH = '易经六十四卦在线学习平台。卦辞、
  * Generate base URL for a given locale (for .com backward compat).
  */
 export function getBaseUrl(locale: string): string {
-  try {
-    const { headers } = require('next/headers');
-    const headersList = headers();
-    const hostStr = headersList.get('host')?.toLowerCase() ?? '';
-    if (hostStr === '51yijing.cn' || hostStr === 'www.51yijing.cn') return CN_SITE_URL;
-  } catch {}
   return `${SITE_URL}/${locale}`;
 }
 
