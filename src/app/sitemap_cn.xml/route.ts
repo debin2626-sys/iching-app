@@ -11,9 +11,25 @@ import { prisma } from '@/lib/prisma';
 export const revalidate = 3600;
 
 const CN_SITE_URL = 'https://51yijing.cn';
+const COM_SITE_URL = 'https://51yijing.com';
 
 function escapeXml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+/**
+ * Generate hreflang xhtml:link elements for a hexagram page.
+ */
+function hexagramHreflang(rest: string): string {
+  return (
+    `    <xhtml:link rel="alternate" hreflang="zh-Hans" href="${escapeXml(CN_SITE_URL)}/hexagrams${escapeXml(rest)}"/>` +
+    '\n' +
+    `    <xhtml:link rel="alternate" hreflang="zh-TW" href="${escapeXml(COM_SITE_URL)}/zh-TW/hexagrams${escapeXml(rest)}"/>` +
+    '\n' +
+    `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(COM_SITE_URL)}/en/hexagrams${escapeXml(rest)}"/>` +
+    '\n' +
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(COM_SITE_URL)}/en/hexagrams${escapeXml(rest)}"/>`
+  );
 }
 
 export async function GET() {
@@ -23,9 +39,8 @@ export async function GET() {
   // Homepage
   urls.push({ loc: CN_SITE_URL, lastmod: now, changefreq: 'daily', priority: '1.0' });
 
-  // Static learning pages
+  // Static learning pages (skip /hexagrams — handled separately below)
   const staticPages = [
-    { path: '/hexagrams', changefreq: 'weekly', priority: '0.9' },
     { path: '/yijing', changefreq: 'weekly', priority: '0.8' },
     { path: '/daoist', changefreq: 'weekly', priority: '0.8' },
     { path: '/guide', changefreq: 'weekly', priority: '0.8' },
@@ -47,7 +62,18 @@ export async function GET() {
     });
   }
 
-  // 64 hexagram detail pages (no locale prefix — .cn is zh-only)
+  // ── 64 hexagram detail pages + list page ─────────────────────
+  // Each gets the full hreflang cluster (zh-Hans→.cn, zh-TW→.com/zh-TW, en→.com/en, x-default→.com/en)
+
+  // Hexagram list page
+  urls.push({
+    loc: `${CN_SITE_URL}/hexagrams`,
+    lastmod: now,
+    changefreq: 'weekly',
+    priority: '0.9',
+  });
+
+  // Detail pages by number (also matches slug via .cn server-side)
   for (const hex of HEXAGRAM_DATA) {
     urls.push({
       loc: `${CN_SITE_URL}/hexagrams/${hex.number}`,
@@ -81,15 +107,26 @@ export async function GET() {
     console.warn('[sitemap_cn] Database unavailable, skipping dailyLesson entries');
   }
 
-  // Build XML
+  // Build XML with hreflang for hexagram pages
+  const hexagramPaths = new Set<string>();
+  hexagramPaths.add('/hexagrams');
+  for (const hex of HEXAGRAM_DATA) {
+    hexagramPaths.add(`/hexagrams/${hex.number}`);
+  }
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.map((u) => {
+  const path = new URL(u.loc).pathname;
+  const hreflang = hexagramPaths.has(path) ? '\n' + hexagramHreflang(path.replace('/hexagrams', '') || '') : '';
+  return `  <url>
     <loc>${escapeXml(u.loc)}</loc>
     <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`).join('\n')}
+    <priority>${u.priority}</priority>${hreflang}
+  </url>`;
+}).join('\n')}
 </urlset>`;
 
   return new NextResponse(xml, {

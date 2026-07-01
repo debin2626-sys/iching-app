@@ -71,7 +71,7 @@ export default function middleware(request: NextRequest) {
     return response;
   }
 
-  // ── .com site: existing logic unchanged ────────────────────────
+  // ── .com site ─────────────────────────────────────────────────
   const pathname = request.nextUrl.pathname;
   if (
     pathname.startsWith('/api/') ||
@@ -79,6 +79,19 @@ export default function middleware(request: NextRequest) {
     pathname === '/robots.txt'
   ) {
     const response = NextResponse.next();
+    applySecurityHeaders(response);
+    return response;
+  }
+
+  // ── Migrated: zh hexagrams → 51yijing.cn ─────────────────────
+  // Match /zh/hexagrams, /zh/hexagrams/1, /zh/hexagrams/qian, etc.
+  const zhHexagramsMatch = pathname.match(/^\/zh\/hexagrams(\/.*)?$/);
+  if (zhHexagramsMatch) {
+    const rest = zhHexagramsMatch[1] || '';
+    const qs = request.nextUrl.search;
+    const target = new URL(`https://51yijing.cn/hexagrams${rest}${qs}`);
+    const response = NextResponse.redirect(target, 301);
+    // Copy security headers to redirect too
     applySecurityHeaders(response);
     return response;
   }

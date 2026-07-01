@@ -66,22 +66,43 @@ export function getLocalePrefix(locale: string): string {
 }
 
 /**
+ * Check if a path belongs to a migrated subtree (zh-Hans → .cn).
+ * Currently only hexagrams paths are migrated.
+ */
+export function isMigratedPath(path: string): boolean {
+  return path.startsWith('/hexagrams');
+}
+
+/**
  * Generate hreflang alternate URLs.
- * - .cn site: currently does NOT output hreflang (will be added at 6/3 merge)
- * - .com site: returns zh, zh-TW, en alternatives (unchanged)
  *
- * TODO: After 6/3 merge, .cn pages should also link to .com alternatives
- * and vice versa.
+ * For migrated paths (hexagrams), returns the full 4-entry cluster:
+ *   zh-Hans → .cn, zh-TW → .com/zh-TW, en → .com/en, x-default → .com/en
+ *
+ * For non-migrated paths on .com, returns the standard 4-entry cluster:
+ *   zh → .com/zh, zh-TW → .com/zh-TW, en → .com/en, x-default → .com
+ *
+ * For non-migrated paths on .cn, returns empty (no hreflang until 6/3 merge).
  */
 export function getAlternateLanguages(path: string = '') {
   const siteHost = getSiteHost();
 
-  // .cn: no hreflang until 6/3 merge
+  // ── Migrated subtree (hexagrams): full 4-entry cluster ──────
+  if (isMigratedPath(path)) {
+    return {
+      'zh-Hans': `${CN_SITE_URL}${path}`,
+      'zh-TW': `${SITE_URL}/zh-TW${path}`,
+      'en': `${SITE_URL}/en${path}`,
+      'x-default': `${SITE_URL}/en${path}`,
+    };
+  }
+
+  // ── Non-migrated paths on .cn: no hreflang until 6/3 merge ──
   if (siteHost === 'cn') {
     return {};
   }
 
-  // .com: existing behavior
+  // ── .com: existing behavior for non-migrated paths ───────────
   return {
     'zh': `${SITE_URL}/zh${path}`,
     'zh-TW': `${SITE_URL}/zh-TW${path}`,

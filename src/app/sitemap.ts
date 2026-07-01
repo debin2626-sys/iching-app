@@ -2,10 +2,25 @@ import type { MetadataRoute } from 'next';
 import { HEXAGRAM_DATA } from '@/data/hexagrams';
 import { routing } from '@/i18n/routing';
 import { prisma } from '@/lib/prisma';
+import { CN_SITE_URL } from '@/lib/seo';
 
 export const revalidate = 3600;
 
 const SITE_URL = 'https://51yijing.com';
+
+/**
+ * Build the full 4-entry hreflang cluster for hexagram pages.
+ */
+function hexagramAlternates(rest: string) {
+  return {
+    languages: {
+      'zh-Hans': `${CN_SITE_URL}/hexagrams${rest}`,
+      'zh-TW': `${SITE_URL}/zh-TW/hexagrams${rest}`,
+      'en': `${SITE_URL}/en/hexagrams${rest}`,
+      'x-default': `${SITE_URL}/en/hexagrams${rest}`,
+    },
+  };
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locales = routing.locales;
@@ -16,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages = [
     { path: '', changeFrequency: 'daily' as const, priority: 1.0 },
     { path: '/divine', changeFrequency: 'weekly' as const, priority: 0.9 },
-    { path: '/hexagrams', changeFrequency: 'weekly' as const, priority: 0.9 },
     { path: '/divination', changeFrequency: 'weekly' as const, priority: 0.8 },
     { path: '/scenarios', changeFrequency: 'weekly' as const, priority: 0.8 },
     { path: '/guide', changeFrequency: 'weekly' as const, priority: 0.8 },
@@ -57,15 +71,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // 64 hexagram detail pages × locales
+  // Hexagram list pages (en + zh-TW only — zh migrated to .cn)
+  // zh-TW
+  entries.push({
+    url: `${SITE_URL}/zh-TW/hexagrams`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+    ...hexagramAlternates(''),
+  });
+  // en
+  entries.push({
+    url: `${SITE_URL}/en/hexagrams`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+    ...hexagramAlternates(''),
+  });
+
+  // 64 hexagram detail pages × locales (EXCLUDING zh — migrated to .cn)
   for (const hex of HEXAGRAM_DATA) {
     for (const locale of locales) {
+      if (locale === 'zh') continue; // migrated to 51yijing.cn
       entries.push({
         url: `${SITE_URL}/${locale}/hexagrams/${hex.number}`,
         lastModified: now,
         changeFrequency: 'monthly',
         priority: 0.8,
-        alternates: buildAlternates(locales, `/hexagrams/${hex.number}`),
+        ...hexagramAlternates(`/${hex.number}`),
       });
     }
   }
