@@ -65,24 +65,26 @@ export default function middleware(request: NextRequest) {
     // 4) Rewrite paths under /zh locale prefix for proper routing
     // Paths already starting with /zh pass through; all others get /zh prefix via rewrite
     if (pathname.startsWith('/zh')) {
+      // Already has locale prefix — pass through with headers
       const response = NextResponse.next();
       response.headers.set('x-render-mode', 'study');
       response.headers.set('x-site-host', 'cn');
       applySecurityHeaders(response);
       return response;
     }
-
-    // Rewrite to /zh prefix — keeps address bar clean (rewrite, not redirect)
-    const zhUrl = new URL(`/zh${pathname}`, request.url);
-    zhUrl.search = request.nextUrl.search;
-    const rewriteResponse = NextResponse.rewrite(zhUrl);
-    rewriteResponse.headers.set('x-render-mode', 'study');
-    rewriteResponse.headers.set('x-site-host', 'cn');
-    applySecurityHeaders(rewriteResponse);
-    return rewriteResponse;
+    // Rewrite bare paths (like /, /hexagrams) to /zh variant
+    const rewrittenPath = pathname === '/' ? '/zh' : `/zh${pathname}`;
+    const rewriteUrl = new URL(rewrittenPath + request.nextUrl.search, request.url);
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-site-host', 'cn');
+    const rewritten = NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } });
+    rewritten.headers.set('x-render-mode', 'study');
+    rewritten.headers.set('x-site-host', 'cn');
+    applySecurityHeaders(rewritten);
+    return rewritten;
   }
 
-  // ── .com site: existing logic unchanged ────────────────────────
+  // ── .com site ─────────────────────────────────────────────────
   const pathname = request.nextUrl.pathname;
   if (
     pathname.startsWith('/api/') ||
@@ -90,6 +92,19 @@ export default function middleware(request: NextRequest) {
     pathname === '/robots.txt'
   ) {
     const response = NextResponse.next();
+    applySecurityHeaders(response);
+    return response;
+  }
+
+  // ── Migrated: zh hexagrams → 51yijing.cn ─────────────────────
+  // Match /zh/hexagrams, /zh/hexagrams/1, /zh/hexagrams/qian, etc.
+  const zhHexagramsMatch = pathname.match(/^\/zh\/hexagrams(\/.*)?$/);
+  if (zhHexagramsMatch) {
+    const rest = zhHexagramsMatch[1] || '';
+    const qs = request.nextUrl.search;
+    const target = new URL(`https://51yijing.cn/hexagrams${rest}${qs}`);
+    const response = NextResponse.redirect(target, 301);
+    // Copy security headers to redirect too
     applySecurityHeaders(response);
     return response;
   }

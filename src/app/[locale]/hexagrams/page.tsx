@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import HexagramsContent from '@/components/hexagrams/HexagramsContent';
 import { HexagramListJsonLd } from '@/components/seo/JsonLd';
-import { getBaseUrl, getAlternateLanguages, getLocalizedText } from '@/lib/seo';
+import { getAlternateLanguages, getLocalizedText } from '@/lib/seo';
+import { getCanonicalUrl } from '@/lib/server-seo';
 
 export async function generateMetadata({
   params,
@@ -10,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const canonical = getBaseUrl(locale) + '/hexagrams';
+  const canonical = await getCanonicalUrl(`/${locale}/hexagrams`);
 
   const title = getLocalizedText(
     locale,

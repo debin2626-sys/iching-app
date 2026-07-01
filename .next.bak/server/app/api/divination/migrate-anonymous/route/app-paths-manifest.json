@@ -1,0 +1,3 @@
+{
+  "/api/divination/migrate-anonymous/route": "app/api/divination/migrate-anonymous/route.js"
+}

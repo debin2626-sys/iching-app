@@ -1,0 +1,3 @@
+{
+  "/api/divination/[id]/review/route": "app/api/divination/[id]/review/route.js"
+}

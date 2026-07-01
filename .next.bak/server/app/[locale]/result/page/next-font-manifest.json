@@ -1,0 +1,8 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/.openclaw/workspace/developer/iching-app/src/app/[locale]/result/page": []
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}

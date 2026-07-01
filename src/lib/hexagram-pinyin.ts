@@ -11,3 +11,9 @@ export const HEXAGRAM_PINYIN: Record<number, string> = {
   55: 'feng', 56: 'lv2', 57: 'xun', 58: 'dui', 59: 'huan', 60: 'jie2',
   61: 'zhongfu', 62: 'xiaoguo', 63: 'jiji', 64: 'weiji',
 };
+
+/** Reverse map: pinyin slug → hexagram number */
+export const PINYIN_TO_NUMBER: Record<string, number> = {};
+for (const [num, pinyin] of Object.entries(HEXAGRAM_PINYIN)) {
+  PINYIN_TO_NUMBER[pinyin] = Number(num);
+}

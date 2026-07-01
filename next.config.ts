@@ -4,7 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ['@xenova/transformers', 'onnxruntime-node'],
+  serverExternalPackages: ['@xenova/transformers', 'onnxruntime-node', '@prisma/client', '.prisma/client'],
   eslint: {
     ignoreDuringBuilds: true,
   },

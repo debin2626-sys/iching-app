@@ -1,0 +1,3 @@
+{
+  "/api/hexagram/[number]/route": "app/api/hexagram/[number]/route.js"
+}

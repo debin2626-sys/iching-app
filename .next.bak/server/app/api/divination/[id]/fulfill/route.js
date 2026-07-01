@@ -1,0 +1,10 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/divination/[id]/fulfill/route.js")
+R.c("server/chunks/[root-of-the-server]__d2924c1f._.js")
+R.c("server/chunks/8d3c4_bcryptjs_index_45e6a143.js")
+R.c("server/chunks/_openclaw_workspace_developer_iching-app_32bd138f._.js")
+R.c("server/chunks/_openclaw_workspace_developer_iching-app_4b2c3035._.js")
+R.c("server/chunks/[root-of-the-server]__65b96bd6._.js")
+R.c("server/chunks/13214_zod_v4_801c0573._.js")
+R.c("server/chunks/b1401__next-internal_server_app_api_divination_[id]_fulfill_route_actions_1c4dc11e.js")
+R.m(21085)
+module.exports=R.m(21085).exports

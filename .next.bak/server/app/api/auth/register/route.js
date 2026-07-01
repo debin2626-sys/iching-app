@@ -1,0 +1,10 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/auth/register/route.js")
+R.c("server/chunks/[root-of-the-server]__3476a4bf._.js")
+R.c("server/chunks/_openclaw_workspace_developer_iching-app_f8d1b2c4._.js")
+R.c("server/chunks/_openclaw_workspace_developer_iching-app_32bd138f._.js")
+R.c("server/chunks/[root-of-the-server]__65b96bd6._.js")
+R.c("server/chunks/13214_zod_v4_801c0573._.js")
+R.c("server/chunks/8d3c4_bcryptjs_index_45e6a143.js")
+R.c("server/chunks/e78c6_iching-app__next-internal_server_app_api_auth_register_route_actions_0edde518.js")
+R.m(37420)
+module.exports=R.m(37420).exports

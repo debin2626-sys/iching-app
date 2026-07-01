@@ -3,10 +3,6 @@
  *
  * .com (海外): 完整功能站
  * .cn  (国内): 简中学习站, 不含付费/登录/占卜功能
- *
- * NOTE: This file must NOT import from 'next/headers' to avoid
- * build errors when imported by client components.
- * For server-only site detection, use lib/server-seo.ts instead.
  */
 
 export const SITE_NAME = '51yijing.com';
@@ -27,6 +23,12 @@ export const CN_SITE_DESC_ZH = '易经六十四卦在线学习平台。卦辞、
  * Generate base URL for a given locale (for .com backward compat).
  */
 export function getBaseUrl(locale: string): string {
+  try {
+    const { headers } = require('next/headers');
+    const headersList = headers();
+    const hostStr = headersList.get('host')?.toLowerCase() ?? '';
+    if (hostStr === '51yijing.cn' || hostStr === 'www.51yijing.cn') return CN_SITE_URL;
+  } catch {}
   return `${SITE_URL}/${locale}`;
 }
 
@@ -38,17 +40,11 @@ export function getLocalePrefix(locale: string): string {
 }
 
 /**
- * Generate hreflang alternate URLs.
- * NOTE: This is a static function — use with server-seo.ts getSiteHost() for .cn detection.
- * For .cn pages, pass a flag or use server-seo.ts getAlternateLanguages() instead.
+ * Check if a path belongs to a migrated subtree (zh-Hans → .cn).
+ * Currently only hexagrams paths are migrated.
  */
-export function getAlternateLanguages(path: string = '') {
-  return {
-    'zh': `${SITE_URL}/zh${path}`,
-    'zh-TW': `${SITE_URL}/zh-TW${path}`,
-    'en': `${SITE_URL}/en${path}`,
-    'x-default': `${SITE_URL}${path}`,
-  };
+export function isMigratedPath(path: string): boolean {
+  return path.startsWith('/hexagrams');
 }
 
 /**
@@ -58,4 +54,37 @@ export function getLocalizedText(locale: string, zh: string, en: string, zhTW?: 
   if (locale === 'zh-TW') return zhTW || zh;
   if (locale === 'en') return en;
   return zh;
+}
+
+/**
+ * Generate hreflang alternate URLs for migrated paths (hexagrams).
+ * This is a pure function — no headers dependency, safe for both Server and Client Components.
+ */
+export function getHexagramAlternateLanguages(path: string = '') {
+  return {
+    'zh-Hans': `${CN_SITE_URL}${path}`,
+    'zh-TW': `${SITE_URL}/zh-TW${path}`,
+    'en': `${SITE_URL}/en${path}`,
+    'x-default': `${SITE_URL}/en${path}`,
+  };
+}
+
+/**
+ * Generate standard hreflang alternate URLs (non-migrated paths).
+ * Pure function — no headers dependency.
+ * For .com: zh, zh-TW, en, x-default.
+ * For .cn: empty (no hreflang until 6/3 merge).
+ */
+export function getAlternateLanguages(path: string = '') {
+  // Migrated paths use the full cluster
+  if (isMigratedPath(path)) {
+    return getHexagramAlternateLanguages(path);
+  }
+  // .com behavior (default — .cn will be handled separately)
+  return {
+    'zh': `${SITE_URL}/zh${path}`,
+    'zh-TW': `${SITE_URL}/zh-TW${path}`,
+    'en': `${SITE_URL}/en${path}`,
+    'x-default': `${SITE_URL}${path}`,
+  };
 }

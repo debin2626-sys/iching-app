@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { HEXAGRAM_DATA, getHexagramByNumber } from '@/data/hexagrams';
+import { PINYIN_TO_NUMBER } from '@/lib/hexagram-pinyin';
 import { getHexagramFullData } from '@/lib/hexagram-data';
 import { HexagramArticleJsonLd, HexagramFaqJsonLd, HexagramBreadcrumbJsonLd } from '@/components/seo/JsonLd';
-import { SITE_URL, CN_SITE_URL } from '@/lib/seo';
-import { getCanonicalUrl, getAlternateLanguages } from '@/lib/server-seo';
+import { SITE_URL, CN_SITE_URL, getAlternateLanguages } from '@/lib/seo';
 import HexagramDetailContent from '@/components/hexagrams/HexagramDetailContent';
 import HexagramHero from '@/components/hexagrams/HexagramHero';
 import StudyTemplate from '@/components/study/StudyTemplate';
@@ -32,10 +32,11 @@ export async function generateMetadata({
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
   const { locale, id } = await params;
-  const num = parseInt(id, 10);
+  // Resolve digit or slug to hexagram number
+  const n = Number(id);
+  const num = Number.isInteger(n) && n >= 1 && n <= 64 ? n : PINYIN_TO_NUMBER[id];
+  if (!num || !getHexagramByNumber(num)) notFound();
   const hex = getHexagramByNumber(num);
-
-  if (!hex) return { title: 'Not Found' };
 
   const isEn = locale === 'en';
   const isZhTW = locale === 'zh-TW';
@@ -51,7 +52,7 @@ export async function generateMetadata({
       keywords: `${hex.nameZh}卦,${hex.traditionalName},第${num}卦,易经学习,易经六十四卦`,
       alternates: {
         canonical: `${CN_SITE_URL}/hexagrams/${num}`,
-        // .cn does NOT output hreflang until 6/3 merge
+        languages: getAlternateLanguages(`/hexagrams/${num}`),
       },
       openGraph: {
         title,
@@ -94,7 +95,7 @@ export async function generateMetadata({
     keywords,
     alternates: {
       canonical,
-      languages: await getAlternateLanguages(`/hexagrams/${num}`),
+      languages: getAlternateLanguages(`/hexagrams/${num}`),
     },
     openGraph: {
       title,
@@ -118,11 +119,10 @@ export default async function HexagramDetailPage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
-  const num = parseInt(id, 10);
-
-  if (isNaN(num) || num < 1 || num > 64) {
-    notFound();
-  }
+  // Resolve digit or slug to hexagram number
+  const n = Number(id);
+  const num = Number.isInteger(n) && n >= 1 && n <= 64 ? n : PINYIN_TO_NUMBER[id];
+  if (!num || !getHexagramByNumber(num)) notFound();
 
   setRequestLocale(locale);
 

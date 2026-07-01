@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+Sitemap: https://51yijing.com/sitemap.xml
