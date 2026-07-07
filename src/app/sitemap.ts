@@ -51,16 +51,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const buildAlternates = (availableLocales: readonly string[], path: string) => {
     const languages: Record<string, string> = {};
     for (const loc of availableLocales) {
+      if (loc === 'zh') continue; // zh 已迁移到 .cn，不在 .com 提供
       languages[loc] = `${SITE_URL}/${loc}${path}`;
     }
-    // x-default points to the zh (default) URL
-    languages['x-default'] = `${SITE_URL}/zh${path}`;
+    languages['x-default'] = `${SITE_URL}/en${path}`; // .com 默认走 en
     return { languages };
   };
 
   // Static pages × locales
   for (const page of staticPages) {
     for (const locale of locales) {
+      if (locale === 'zh') continue; // 迁移到 .cn
       entries.push({
         url: `${SITE_URL}/${locale}${page.path}`,
         lastModified: now,
@@ -141,6 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [school, slug] = key.split('/');
     const availableLocales = [...info.locales].sort();
     for (const locale of availableLocales) {
+      if (locale === 'zh') continue; // 迁移到 .cn
       entries.push({
         url: `${SITE_URL}/${locale}/daily/${school}/${slug}`,
         lastModified: info.maxUpdatedAt.toISOString().slice(0, 10),
