@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getDailyLessonBySlug, getAllDailyLessonSlugs } from '@/lib/daily-lesson-data';
-import { SITE_URL, getLocalePrefix, getAlternateLanguages } from '@/lib/seo';
+import { SITE_URL, getLocalePrefix, getAlternateLanguages, stripMarkdown, truncateToWords } from '@/lib/seo';
+import { DailyArticleJsonLd } from '@/components/seo/JsonLd';
 import { PageLayout } from '@/components/ui/PageLayout';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import DailyLessonCard from '@/components/daily/DailyLessonCard';
@@ -30,7 +31,7 @@ export async function generateMetadata({
   const prefix = getLocalePrefix(locale);
   const canonical = `${SITE_URL}${prefix}/daily/yijing/${slug}`;
   const title = `${lesson.title} · ${lesson.subtitle} | ${t('yijingMetaSuffix')}`;
-  const description = lesson.wisdom.slice(0, 160);
+  const description = truncateToWords(stripMarkdown(lesson.wisdom));
   const ogImageUrl = `${SITE_URL}/api/daily-share-image?${new URLSearchParams({
     quote: lesson.classicText.slice(0, 100),
     source: lesson.sourceRef || lesson.title,
@@ -101,6 +102,7 @@ export default async function YijingDailyLessonPage({
 
   return (
     <PageLayout maxWidth="max-w-[800px]">
+      <DailyArticleJsonLd locale={locale} lesson={lesson} createdAt={lesson.createdAt} />
       <Breadcrumb
         items={[
           { label: t('breadcrumbHome'), href: '/' },

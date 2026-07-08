@@ -42,6 +42,42 @@ export function isMigratedPath(path: string): boolean {
 }
 
 /**
+ * Remove common Markdown syntax from text.
+ * Strips: * _ ` ~ [] () # > markers, extra whitespace.
+ * Preserves the text content between markers.
+ */
+export function stripMarkdown(text: string): string {
+  return text
+    // Remove bold/italic markers
+    .replace(/[*_~`]{1,3}/g, '')
+    // Remove markdown links: [text](url) → text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    // Remove heading markers
+    .replace(/^#{1,6}\s+/gm, '')
+    // Remove blockquote markers
+    .replace(/^>\s+/gm, '')
+    // Remove horizontal rules
+    .replace(/^[-*_]{3,}\s*$/gm, '')
+    // Collapse multiple whitespace
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Truncate text to approximately `maxLen` characters, breaking at a word boundary.
+ */
+export function truncateToWords(text: string, maxLen: number = 155): string {
+  if (text.length <= maxLen) return text;
+  const truncated = text.slice(0, maxLen);
+  // Try to break at last space
+  const lastSpace = truncated.lastIndexOf(' ');
+  if (lastSpace > maxLen * 0.7) {
+    return truncated.slice(0, lastSpace) + '…';
+  }
+  return truncated + '…';
+}
+
+/**
  * Localized text helper.
  */
 export function getLocalizedText(locale: string, zh: string, en: string, zhTW?: string): string {
@@ -51,34 +87,17 @@ export function getLocalizedText(locale: string, zh: string, en: string, zhTW?: 
 }
 
 /**
- * Generate hreflang alternate URLs for migrated paths (hexagrams).
- * This is a pure function — no headers dependency, safe for both Server and Client Components.
+ * Generate hreflang alternate URLs — unified for all paths.
+ * Pure function — no headers dependency.
+ *
+ * Simplified Chinese (zh-Hans) always points to 51yijing.cn.
+ * Traditional Chinese (zh-TW), English (en), and x-default point to 51yijing.com.
  */
-export function getHexagramAlternateLanguages(path: string = '') {
+export function getAlternateLanguages(path: string = '') {
   return {
     'zh-Hans': `${CN_SITE_URL}${path}`,
     'zh-TW': `${SITE_URL}/zh-TW${path}`,
     'en': `${SITE_URL}/en${path}`,
     'x-default': `${SITE_URL}/en${path}`,
-  };
-}
-
-/**
- * Generate standard hreflang alternate URLs (non-migrated paths).
- * Pure function — no headers dependency.
- * For .com: zh, zh-TW, en, x-default.
- * For .cn: empty (no hreflang until 6/3 merge).
- */
-export function getAlternateLanguages(path: string = '') {
-  // Migrated paths use the full cluster
-  if (isMigratedPath(path)) {
-    return getHexagramAlternateLanguages(path);
-  }
-  // .com behavior (default — .cn will be handled separately)
-  return {
-    'zh': `${SITE_URL}/zh${path}`,
-    'zh-TW': `${SITE_URL}/zh-TW${path}`,
-    'en': `${SITE_URL}/en${path}`,
-    'x-default': `${SITE_URL}${path}`,
   };
 }

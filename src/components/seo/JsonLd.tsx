@@ -292,6 +292,77 @@ export function HexagramBreadcrumbJsonLd({ hexagram, locale }: { hexagram: Hexag
   return <JsonLdScript data={data} />;
 }
 
+/** Article + BreadcrumbList JSON-LD for daily lesson pages */
+export function DailyArticleJsonLd({
+  lesson: { slug, title, subtitle, wisdom, sourceRef },
+  locale,
+  createdAt,
+}: {
+  lesson: { slug: string; title: string; subtitle: string; wisdom: string; sourceRef: string | null };
+  locale: string;
+  createdAt: Date;
+}) {
+  const headline = `${title} · ${subtitle}`;
+  const description = wisdom.slice(0, 160);
+  const inLang = getInLanguage(locale);
+  const canonical = `${SITE_URL}/${locale}/daily/${sourceRef ? 'daoist' : 'yijing'}/${slug}`;
+
+  const articleData = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline,
+    description,
+    inLanguage: inLang,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonical,
+    },
+    datePublished: createdAt.toISOString(),
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/og-image.png`,
+      },
+    },
+  };
+
+  const schoolLabel = sourceRef ? 'Daily Daoist Wisdom' : 'Daily Classical Wisdom';
+  const breadcrumbData = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/${locale}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: schoolLabel,
+        item: `${SITE_URL}/${locale}/daily${sourceRef ? '?school=daoist' : '?school=yijing'}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: headline,
+        item: canonical,
+      },
+    ],
+  };
+
+  return (
+    <>
+      <JsonLdScript data={articleData} />
+      <JsonLdScript data={breadcrumbData} />
+    </>
+  );
+}
+
 export function HexagramArticleJsonLd({
   hexagram,
   locale,
