@@ -30,7 +30,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'Daily' });
   const prefix = getLocalePrefix(locale);
   const canonical = `${SITE_URL}${prefix}/daily/yijing/${slug}`;
-  const title = `${lesson.title} · ${lesson.subtitle} | ${t('yijingMetaSuffix')}`;
+  const title = `${lesson.title} | ${t('yijingMetaSuffix')}`;
   const description = truncateToWords(stripMarkdown(lesson.wisdom));
   const ogImageUrl = `${SITE_URL}/api/daily-share-image?${new URLSearchParams({
     quote: lesson.classicText.slice(0, 100),

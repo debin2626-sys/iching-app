@@ -11,9 +11,9 @@ export const CN_SITE_URL = 'https://51yijing.cn';
 export const SITE_TITLE_ZH = '易经在线占卜 | AI智能解读';
 export const SITE_TITLE_EN = 'Free I Ching Online Divination — AI-Powered Readings';
 export const SITE_TITLE_ZH_TW = '易經線上占卜 | AI智慧解讀';
-export const SITE_DESC_ZH = '在线易经占卜，AI智能解读卦象。三币古法摇卦，结合八字命理，给出专业解读建议。';
-export const SITE_DESC_EN = 'Online I Ching divination with AI-powered interpretation. Traditional three-coin method combined with BaZi analysis for professional readings.';
-export const SITE_DESC_ZH_TW = '線上易經占卜，AI智慧解讀卦象。三幣古法搖卦，結合八字命理，給出專業解讀建議。';
+export const SITE_DESC_ZH = '在线免费易经占卜 — AI智能解读，传统三枚铜钱起卦，每日经典智慧。开启你的古老智慧之旅。';
+export const SITE_DESC_EN = 'Free I Ching divination online — AI-powered readings, traditional three-coin method, and daily classical wisdom. Start your journey today.';
+export const SITE_DESC_ZH_TW = '線上免費易經占卜 — AI智慧解讀，傳統三枚銅錢起卦，每日經典智慧。開啟你的古老智慧之旅。';
 
 /** .cn learning site title/description */
 export const CN_SITE_TITLE_ZH = '易经学习 | 六十四卦详解 — 51yijing.cn';

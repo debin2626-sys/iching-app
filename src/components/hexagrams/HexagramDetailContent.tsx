@@ -7,6 +7,12 @@ import { Link } from "@/i18n/navigation";
 import { Sparkles } from "lucide-react";
 import { PageLayout, Breadcrumb } from "@/components/ui";
 import RelatedHexagrams from "@/components/hexagrams/RelatedHexagrams";
+import {
+  getMutualHexagram,
+  getReversedHexagram,
+  getComplementaryHexagram,
+  getHexagramData,
+} from "@/lib/iching/relations";
 import { SCENARIO_IDS, SCENARIO_HEXAGRAMS, SCENARIO_META, type ScenarioId } from "@/data/scenarios";
 import { pickField, pickLineField, pickHexagramName, parseHexagramLocale, type HexagramLocale } from "@/lib/locale-field";
 
@@ -147,6 +153,156 @@ function HexagramLines({ symbol, nameZh, nameEn, number }: { symbol: string; nam
       ))}
     </div>
   );
+}
+
+/** Locale-aware reference name mapping */
+function getLocalizedReferences(refs: string[], isEn: boolean, isZhTW: boolean): string[] {
+  if (!isEn && !isZhTW) return refs;
+
+  const nameMap: Record<string, string> = isEn
+    ? {
+        "《周易》": "I Ching (Zhōu Yì)",
+        "《易经》": "I Ching (Yì Jīng)",
+        "《易传》": "The Ten Wings (Yì Zhuàn)",
+        "《易传·文言传》": "Ten Wings: Commentary on the Words (Wén Yán Zhuàn)",
+        "《易传·彖传》": "Ten Wings: Commentary on the Judgment (Tuàn Zhuàn)",
+        "《易传·象传》": "Ten Wings: Commentary on the Images (Xiàng Zhuàn)",
+        "《易传·系辞传》": "Ten Wings: Great Commentary (Xì Cí Zhuàn)",
+        "《易传·说卦传》": "Ten Wings: Discussion of the Trigrams (Shuō Guà Zhuàn)",
+        "《易传·序卦传》": "Ten Wings: Sequence of Hexagrams (Xù Guà Zhuàn)",
+        "《易传·杂卦传》": "Ten Wings: Miscellaneous Hexagrams (Zá Guà Zhuàn)",
+        "《易传·大象传》": "Ten Wings: Great Image Commentary (Dà Xiàng Zhuàn)",
+        "《易传·小象传》": "Ten Wings: Small Image Commentary (Xiǎo Xiàng Zhuàn)",
+        "《周易正义》": "The Correct Meaning of the Zhou Yi (Zhōu Yì Zhèng Yì)",
+        "《史记》": "Records of the Grand Historian (Shǐ Jì)",
+        "《史记·孔子世家》": "Records of the Grand Historian: Hereditary House of Confucius",
+        "《史记·周本纪》": "Records of the Grand Historian: Annals of Zhou",
+        "《史记·高祖本纪》": "Records of the Grand Historian: Annals of Gaozu",
+        "《史记·齐太公世家》": "Records of the Grand Historian: Hereditary House of Tai Gong",
+        "《史记·孙子吴起列传》": "Records of the Grand Historian: Biographies of Sunzi and Wu Qi",
+        "《史记·管晏列传》": "Records of the Grand Historian: Biographies of Guan Zhong and Yan Ying",
+        "《史记·项羽本纪》": "Records of the Grand Historian: Annals of Xiang Yu",
+        "《三国志》": "Records of the Three Kingdoms (Sān Guó Zhì)",
+        "《三国志·诸葛亮传》": "Records of the Three Kingdoms: Biography of Zhuge Liang",
+        "《三国志·先主传》": "Records of the Three Kingdoms: Biography of the Former Lord",
+        "《论语》": "The Analects (Lún Yǔ)",
+        "《论语·述而》": "The Analects: Shu Er",
+        "《道德经》": "Tao Te Ching (Dào Dé Jīng)",
+        "《庄子》": "Zhuangzi",
+        "《孟子》": "Mencius (Mèngzǐ)",
+        "《列女传》": "Biographies of Exemplary Women (Liè Nǚ Zhuàn)",
+        "《列女传·邹孟轲母》": "Biographies of Exemplary Women: Mother of Mencius",
+        "《桐城县志》": "Gazetteer of Tongcheng County",
+        "《淮南子》": "The Huainanzi",
+        "《周易参同契》": "The Kinship of the Three (Zhōu Yì Cān Tóng Qì)",
+        "《皇极经世》": "Book of Supreme World Order (Huáng Jí Jīng Shì)",
+      }
+    : {
+        "《周易》": "《周易》",
+        "《易经》": "《易經》",
+        "《易传》": "《易傳》",
+        "《易传·文言传》": "《易傳·文言傳》",
+        "《易传·彖传》": "《易傳·彖傳》",
+        "《易传·象传》": "《易傳·象傳》",
+        "《易传·系辞传》": "《易傳·繫辭傳》",
+        "《易传·说卦传》": "《易傳·說卦傳》",
+        "《易传·序卦传》": "《易傳·序卦傳》",
+        "《易传·杂卦传》": "《易傳·雜卦傳》",
+        "《易传·大象传》": "《易傳·大象傳》",
+        "《易传·小象传》": "《易傳·小象傳》",
+        "《周易正义》": "《周易正義》",
+        "《史记》": "《史記》",
+        "《史记·孔子世家》": "《史記·孔子世家》",
+        "《史记·周本纪》": "《史記·周本紀》",
+        "《史记·高祖本纪》": "《史記·高祖本紀》",
+        "《史记·齐太公世家》": "《史記·齊太公世家》",
+        "《史记·孙子吴起列传》": "《史記·孫子吳起列傳》",
+        "《史记·管晏列传》": "《史記·管晏列傳》",
+        "《史记·项羽本纪》": "《史記·項羽本紀》",
+        "《三国志》": "《三國志》",
+        "《三国志·诸葛亮传》": "《三國志·諸葛亮傳》",
+        "《三国志·先主传》": "《三國志·先主傳》",
+        "《论语》": "《論語》",
+        "《论语·述而》": "《論語·述而》",
+        "《道德经》": "《道德經》",
+        "《庄子》": "《莊子》",
+        "《孟子》": "《孟子》",
+        "《列女传》": "《列女傳》",
+        "《列女传·邹孟轲母》": "《列女傳·鄒孟軻母》",
+        "《桐城县志》": "《桐城縣志》",
+        "《淮南子》": "《淮南子》",
+        "《周易参同契》": "《周易參同契》",
+        "《皇极经世》": "《皇極經世》",
+      };
+
+  return refs.map((r) => {
+    if (nameMap[r]) return nameMap[r];
+    for (const [key, val] of Object.entries(nameMap)) {
+      if (r.startsWith(key)) {
+        return val + r.slice(key.length);
+      }
+    }
+    return r;
+  });
+}
+
+/** Locale-aware Related Trigrams paragraph */
+function RelatedTrigramsContent({ hexagramNumber, symbol, isZhUI, isZhTW }: { hexagramNumber: number; symbol: string; isZhUI: boolean; isZhTW: boolean }) {
+  const mutualNum = getMutualHexagram(symbol);
+  const reversedNum = getReversedHexagram(symbol);
+  const complementaryNum = getComplementaryHexagram(symbol);
+
+  const getHexName = (num: number): string => {
+    const hex = getHexagramData(num);
+    if (!hex) return `#${num}`;
+    if (isZhUI) return isZhTW ? (hex.nameZhTW || hex.nameZh) : hex.nameZh;
+    return hex.nameEn;
+  };
+
+  const parts: string[] = [];
+
+  if (complementaryNum && complementaryNum !== hexagramNumber) {
+    const name = getHexName(complementaryNum);
+    if (isZhUI) {
+      parts.push(`错卦（阴阳全变）为「${name}」（第${complementaryNum}卦）`);
+    } else {
+      parts.push(`The complement (opposite) is ${name} (Hexagram ${complementaryNum}), with all yin/yang lines inverted`);
+    }
+  }
+
+  if (reversedNum && reversedNum !== hexagramNumber) {
+    const name = getHexName(reversedNum);
+    if (isZhUI) {
+      parts.push(`综卦（上下颠倒）为「${name}」（第${reversedNum}卦）`);
+    } else {
+      parts.push(`The inverse (reversed upside-down) is ${name} (Hexagram ${reversedNum})`);
+    }
+  } else if (reversedNum === hexagramNumber) {
+    if (isZhUI) {
+      parts.push(`综卦为自身（上下颠倒不变）`);
+    } else {
+      parts.push(`The inverse is itself — the symbol is symmetrical when flipped`);
+    }
+  }
+
+  if (mutualNum && mutualNum !== hexagramNumber) {
+    const name = getHexName(mutualNum);
+    if (isZhUI) {
+      parts.push(`互卦（由二至五爻组成）为「${name}」（第${mutualNum}卦）`);
+    } else {
+      parts.push(`The nuclear hexagram (lines 2-5) is ${name} (Hexagram ${mutualNum})`);
+    }
+  } else if (mutualNum === hexagramNumber) {
+    if (isZhUI) {
+      parts.push(`互卦为自身（二至五爻与全卦一致）`);
+    } else {
+      parts.push(`The nuclear hexagram is itself (lines 2-5 form the same hexagram)`);
+    }
+  }
+
+  const text = parts.join(isZhUI ? "；" : "; ") + (isZhUI ? "。" : ".");
+
+  return <p className="text-[var(--theme-text-primary)] leading-relaxed">{text}</p>;
 }
 
 export default function HexagramDetailContent({ hexagramNumber, initialData, heroContent }: { hexagramNumber: number; initialData?: HexagramData | null; heroContent?: ReactNode }) {
@@ -439,20 +595,18 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
           </section>
         )}
 
-        {/* Related Hexagrams Note */}
-        {data.relatedHexagramsNote && (
-          <section className="mb-8">
-            <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelRelated}</h2>
-            <p className="text-[var(--theme-text-primary)] leading-relaxed">{data.relatedHexagramsNote}</p>
-          </section>
-        )}
+        {/* Related Trigrams — dynamically generated from hexagram relationships */}
+        <section className="mb-8">
+          <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelRelated}</h2>
+          <RelatedTrigramsContent hexagramNumber={hexagramNumber} symbol={data.symbol} isZhUI={isZhUI} isZhTW={locale === 'zh-TW'} />
+        </section>
 
-        {/* References */}
+        {/* References — locale-aware */}
         {data.references && data.references.length > 0 && (
           <section className="mb-8">
             <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelRefs}</h2>
             <div className="flex flex-wrap gap-2">
-              {data.references.map((ref, i) => (
+              {getLocalizedReferences(data.references, isEn, isZhTW).map((ref, i) => (
                 <span
                   key={i}
                   className="text-sm text-[var(--theme-text-muted)] bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg px-3 py-1"

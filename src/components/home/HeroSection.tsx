@@ -1,18 +1,38 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import StartDivinationButton from './StartDivinationButton';
 import EmailSubscribeForm from '@/components/daily/EmailSubscribeForm';
 
-interface HeroSectionProps {
-  totalCount?: number;
-}
+/**
+ * 纯客户端获取起卦次数——仅负责显示数字，不包含 <h1>。
+ */
+function DivinationCount() {
+  const [count, setCount] = useState<number | null>(null);
 
-export function HeroSection({ totalCount = 0 }: HeroSectionProps) {
+  useEffect(() => {
+    fetch('/api/stats/summary')
+      .then((r) => r.json())
+      .then((d) => setCount(d.total ?? null))
+      .catch(() => setCount(null));
+  }, []);
+
   const t = useTranslations('Home');
 
-  const trustLine =
-    totalCount >= 1000
-      ? t('trustDynamic', { count: totalCount.toLocaleString() })
-      : t('trustStatic');
+  if (count === null || count < 1000) {
+    return <>{t('trustStatic')}</>;
+  }
+  return <>{t('trustDynamic', { count: count.toLocaleString() })}</>;
+}
+
+/**
+ * Hero 区域——所有静态内容同步渲染。
+ * 起卦次数由 DivinationCount 客户端组件异步获取，不触发 RSC streaming 边界，
+ * 因此 <h1> 在初始 HTML 中仅出现一次。
+ */
+export function HeroSection() {
+  const t = useTranslations('Home');
 
   return (
     <section
@@ -57,7 +77,7 @@ export function HeroSection({ totalCount = 0 }: HeroSectionProps) {
           className="hero-fade-up relative mt-4 text-sm"
           style={{ color: 'var(--theme-text-muted)', animationDelay: '360ms' }}
         >
-          {trustLine}
+          <DivinationCount />
         </p>
       </div>
     </section>
