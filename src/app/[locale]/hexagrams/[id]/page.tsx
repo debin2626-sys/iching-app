@@ -37,6 +37,7 @@ export async function generateMetadata({
   const num = Number.isInteger(n) && n >= 1 && n <= 64 ? n : PINYIN_TO_NUMBER[id];
   if (!num || !getHexagramByNumber(num)) notFound();
   const hex = getHexagramByNumber(num);
+if (!hex) notFound();
 
   const isEn = locale === 'en';
   const isZhTW = locale === 'zh-TW';
@@ -127,6 +128,7 @@ export default async function HexagramDetailPage({
   setRequestLocale(locale);
 
   const hex = getHexagramByNumber(num);
+if (!hex) notFound();
   if (!hex) notFound();
 
   const fullData = getHexagramFullData(num, locale as 'zh' | 'zh-TW' | 'en');

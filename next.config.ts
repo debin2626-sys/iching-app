@@ -5,12 +5,6 @@ const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['@xenova/transformers', 'onnxruntime-node', '@prisma/client', '.prisma/client'],
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   allowedDevOrigins: ['51yijing.cn', 'www.51yijing.cn', '.51yijing.cn'],
   images: {
     domains: ['51yijing.cn', 'www.51yijing.cn'],

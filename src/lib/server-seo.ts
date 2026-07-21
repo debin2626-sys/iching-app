@@ -9,19 +9,6 @@
 import { headers } from 'next/headers';
 import { SITE_URL, CN_SITE_URL } from './seo';
 
-/**
- * Determine which site we're on based on the x-site-host header
- * injected by middleware.ts — falls back to 'com' for .com and local dev.
- */
-export function getSiteHost(): 'com' | 'cn' {
-  try {
-    const headersList = headers();
-    const siteHost = headersList.get('x-site-host');
-    return siteHost === 'cn' ? 'cn' : 'com';
-  } catch {
-    return 'com';
-  }
-}
 
 /**
  * Get the canonical URL for the current site.
@@ -49,12 +36,6 @@ export async function getCanonicalUrl(pathname: string): Promise<string> {
  * On .cn site, no hreflang is emitted (separate sitemap until 6/3 merge).
  */
 export function getAlternateLanguages(path: string = '') {
-  const siteHost = getSiteHost();
-
-  // ── .cn: no hreflang until 6/3 merge ──
-  if (siteHost === 'cn') {
-    return {};
-  }
 
   // ── .com: unified 4-entry cluster ──────────────────────────
   return {
