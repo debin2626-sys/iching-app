@@ -510,7 +510,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
 
         {/* Modern Application */}
         {(f("modernApplication")) && (() => {
-          const text = f<string>("modernApplication") || "";
+          const raw = f("modernApplication"); const text = typeof raw === "string" ? raw : (raw && typeof raw === "object") ? Object.entries(raw as Record<string, string>).map(([k, v]) => `【${k}】${v}`).join("") : String(raw ?? "");
           const cards = parseModernApplication(text, isEn);
           return (
             <section className="mb-8">
@@ -606,7 +606,7 @@ export default function HexagramDetailContent({ hexagramNumber, initialData, her
           <section className="mb-8">
             <h2 className="text-xl font-bold text-[var(--color-gold)]/90 mb-3 border-b border-[var(--color-gold)]/20 pb-2">{labelRefs}</h2>
             <div className="flex flex-wrap gap-2">
-              {getLocalizedReferences(data.references, isEn, isZhTW).map((ref, i) => (
+              {getLocalizedReferences(data.references, isEn, locale === 'zh-TW').map((ref, i) => (
                 <span
                   key={i}
                   className="text-sm text-[var(--theme-text-muted)] bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg px-3 py-1"
