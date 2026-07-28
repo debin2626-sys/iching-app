@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { HEXAGRAM_DATA } from '@/data/hexagrams';
 import { routing } from '@/i18n/routing';
-import { prisma } from '@/lib/prisma';
+import { getAllDailyLessonSlugs } from '@/lib/daily-lesson-data';
 
 export const revalidate = 3600;
 
@@ -104,51 +104,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // DailyLesson detail pages — query DB for all published lessons
-  let lessons: Array<{ school: string; slug: string; locale: string; updatedAt: Date }> = [];
-  try {
-    lessons = await prisma.dailyLesson.findMany({
-      select: { school: true, slug: true, locale: true, updatedAt: true },
-      orderBy: [{ school: 'asc' }, { slug: 'asc' }, { locale: 'asc' }],
-    });
-  } catch {
-    // CI/build environments may not have a database; skip daily lessons
-    console.warn('[sitemap] Database unavailable, skipping dailyLesson entries');
-  }
+  // DailyLesson detail pages - read from seed JSON, no database dependency
+  const DAILY_LASTMOD = '2026-04-24';
 
-  // Group by school+slug to build per-slug locale sets
-  const slugsByKey = new Map<string, { locales: Set<string>; maxUpdatedAt: Date }>();
-  for (const l of lessons) {
-    const key = `${l.school}/${l.slug}`;
-    const existing = slugsByKey.get(key);
-    if (existing) {
-      existing.locales.add(l.locale);
-      if (l.updatedAt > existing.maxUpdatedAt) existing.maxUpdatedAt = l.updatedAt;
-    } else {
-      slugsByKey.set(key, { locales: new Set([l.locale]), maxUpdatedAt: l.updatedAt });
-    }
-  }
+  const dailyAlternates = (school: string, slug: string) => ({
+    languages: {
+      'zh-Hans': `${CN_SITE_URL}/daily/${school}/${slug}`,
+      'zh-TW': `${SITE_URL}/zh-TW/daily/${school}/${slug}`,
+      'x-default': `${CN_SITE_URL}/daily/${school}/${slug}`,
+    },
+  });
 
-  for (const [key, info] of slugsByKey) {
-    // Derive zh-TW URL from zh (runtime opencc fallback in data layer)
-    if (
-      info.locales.has('zh') &&
-      !info.locales.has('zh-TW') &&
-      (routing.locales as readonly string[]).includes('zh-TW')
-    ) {
-      info.locales.add('zh-TW');
-    }
-
-    const [school, slug] = key.split('/');
-    const availableLocales = [...info.locales].sort();
-    for (const locale of availableLocales) {
-      if (locale === 'zh') continue; // 迁移到 .cn
+  for (const school of ['yijing', 'daoist'] as const) {
+    const slugs = await getAllDailyLessonSlugs(school);
+    for (const slug of slugs) {
       entries.push({
-        url: `${SITE_URL}/${locale}/daily/${school}/${slug}`,
-        lastModified: info.maxUpdatedAt.toISOString().slice(0, 10),
+        url: `${SITE_URL}/zh-TW/daily/${school}/${slug}`,
+        lastModified: DAILY_LASTMOD,
         changeFrequency: 'monthly',
         priority: 0.6,
-        alternates: buildAlternates(availableLocales, `/daily/${school}/${slug}`),
+        alternates: dailyAlternates(school, slug),
       });
     }
   }

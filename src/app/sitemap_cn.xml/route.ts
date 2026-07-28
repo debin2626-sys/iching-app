@@ -6,7 +6,7 @@
 
 import { NextResponse } from 'next/server';
 import { HEXAGRAM_DATA } from '@/data/hexagrams';
-import { prisma } from '@/lib/prisma';
+import { getAllDailyLessonSlugs } from '@/lib/daily-lesson-data';
 
 export const revalidate = 3600;
 
@@ -83,28 +83,17 @@ export async function GET() {
     });
   }
 
-  // DailyLesson detail pages
-  try {
-    const lessons = await prisma.dailyLesson.findMany({
-      select: { school: true, slug: true, updatedAt: true },
-      orderBy: [{ school: 'asc' }, { slug: 'asc' }],
-    });
-
-    const seenSlugs = new Set<string>();
-    for (const l of lessons) {
-      const key = `${l.school}/${l.slug}`;
-      if (!seenSlugs.has(key)) {
-        seenSlugs.add(key);
-        urls.push({
-          loc: `${CN_SITE_URL}/daily/${key}`,
-          lastmod: l.updatedAt.toISOString().slice(0, 10),
-          changefreq: 'monthly',
-          priority: '0.7',
-        });
-      }
+  // DailyLesson detail pages - read from seed JSON, no database dependency
+  for (const school of ['yijing', 'daoist'] as const) {
+    const slugs = await getAllDailyLessonSlugs(school);
+    for (const slug of slugs) {
+      urls.push({
+        loc: `${CN_SITE_URL}/daily/${school}/${slug}`,
+        lastmod: '2026-04-24',
+        changefreq: 'monthly',
+        priority: '0.7',
+      });
     }
-  } catch {
-    console.warn('[sitemap_cn] Database unavailable, skipping dailyLesson entries');
   }
 
   // Build XML with hreflang for hexagram pages
