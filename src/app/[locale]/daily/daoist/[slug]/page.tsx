@@ -124,3 +124,5 @@ export default async function DaoistLessonPage({
     </PageLayout>
   );
 }
+
+export const dynamicParams = false;

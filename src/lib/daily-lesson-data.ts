@@ -1,10 +1,95 @@
-import { prisma } from "@/lib/prisma";
+/**
+ * Server-side daily-lesson data loader.
+ * Reads from scripts/data/*-lessons.json at build time — no DB dependency.
+ *
+ * Source of truth: scripts/data/{school}-lessons.json (simplified Chinese).
+ *   - zh:     served as-is
+ *   - zh-TW:  converted on the fly via opencc (localizeZh)
+ *   - en:     no translated corpus yet -> returns null (pages 404)
+ *
+ * NOTE: this module intentionally does NOT swallow read/parse errors.
+ * A missing or corrupt data file must fail the build loudly rather than
+ * silently degrading every daily page to runtime SSR.
+ */
+import fs from 'fs';
+import path from 'path';
 import type { School } from "@/lib/daily-lesson";
 import { localizeZh } from '@/lib/opencc';
+import { getHexagramFullData } from '@/lib/hexagram-data';
 
 const TRADITIONAL_TEXT_FIELDS = [
   'title', 'subtitle', 'classicText', 'wisdom', 'action', 'caution', 'meditation'
 ] as const;
+
+/** Publication date of the seeded lesson corpus (used for JSON-LD datePublished). */
+const DATA_CREATED_AT = new Date('2026-04-24T00:00:00Z');
+
+export interface DailyLessonHexagram {
+  number: number;
+  nameZh: string;
+  nature: string | null;
+}
+
+export interface DailyLessonRecord {
+  school: School;
+  dayIndex: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  classicText: string;
+  wisdom: string;
+  action: string;
+  caution: string | null;
+  meditation: string | null;
+  sourceRef: string | null;
+  hexagramId: number | null;
+  locale: string;
+  createdAt: Date;
+  hexagram: DailyLessonHexagram | null;
+}
+
+interface RawLesson {
+  school?: string;
+  dayIndex: number;
+  slug: string;
+  title: string;
+  subtitle?: string;
+  classicText: string;
+  wisdom: string;
+  action: string;
+  caution?: string;
+  meditation?: string;
+  sourceRef?: string;
+  hexagramId?: number;
+}
+
+/** Per-school cache for the lifetime of the process. */
+const _cache: Partial<Record<School, RawLesson[]>> = {};
+
+function getDataDir(): string {
+  return path.join(process.cwd(), 'scripts/data');
+}
+
+function loadRaw(school: School): RawLesson[] {
+  const cached = _cache[school];
+  if (cached) return cached;
+
+  const file = path.join(getDataDir(), `${school}-lessons.json`);
+  const parsed = JSON.parse(fs.readFileSync(file, 'utf-8')) as RawLesson[];
+
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error(`[daily-lesson-data] empty or invalid lesson file: ${file}`);
+  }
+
+  const sorted = [...parsed].sort((a, b) => a.dayIndex - b.dayIndex);
+  _cache[school] = sorted;
+  return sorted;
+}
+
+/** Only locales that actually have content. 'en' has no corpus yet. */
+function isSupportedLocale(locale: string): locale is 'zh' | 'zh-TW' {
+  return locale === 'zh' || locale === 'zh-TW';
+}
 
 function maybeTraditionalize<T>(lesson: T, needTraditional: boolean): T {
   if (!needTraditional || !lesson || typeof lesson !== 'object') return lesson;
@@ -18,40 +103,65 @@ function maybeTraditionalize<T>(lesson: T, needTraditional: boolean): T {
   return result as T;
 }
 
+function resolveHexagram(
+  hexagramId: number | undefined,
+  locale: string,
+): DailyLessonHexagram | null {
+  if (!hexagramId) return null;
+
+  const hexLocale: 'zh' | 'zh-TW' = locale === 'zh-TW' ? 'zh-TW' : 'zh';
+  const h = getHexagramFullData(hexagramId, hexLocale);
+  if (!h) return null;
+
+  const nameZhTW = typeof h.nameZhTW === 'string' ? h.nameZhTW : null;
+  const nature = typeof h.nature === 'string' ? h.nature : null;
+
+  return {
+    number: h.number,
+    nameZh: hexLocale === 'zh-TW' ? (nameZhTW ?? h.nameZh) : h.nameZh,
+    nature,
+  };
+}
+
+function toRecord(raw: RawLesson, school: School, locale: string): DailyLessonRecord {
+  return {
+    school,
+    dayIndex: raw.dayIndex,
+    slug: raw.slug,
+    title: raw.title,
+    subtitle: raw.subtitle ?? '',
+    classicText: raw.classicText,
+    wisdom: raw.wisdom,
+    action: raw.action,
+    caution: raw.caution ?? null,
+    meditation: raw.meditation ?? null,
+    sourceRef: raw.sourceRef ?? null,
+    hexagramId: raw.hexagramId ?? null,
+    locale,
+    createdAt: DATA_CREATED_AT,
+    hexagram: resolveHexagram(raw.hexagramId, locale),
+  };
+}
+
 /**
  * 根据 school + slug 获取日课内容 + 前后导航 slug
  */
 export async function getDailyLessonBySlug(school: School, slug: string, locale = "zh") {
+  if (!isSupportedLocale(locale)) return null;
+
+  const all = loadRaw(school);
+  const raw = all.find((l) => l.slug === slug);
+  if (!raw) return null;
+
   const needTraditional = locale === 'zh-TW';
-  const queryLocale = needTraditional ? 'zh' : locale;
-
-  const lesson = await prisma.dailyLesson.findUnique({
-    where: { school_slug_locale: { school, slug, locale: queryLocale } },
-    include: { hexagram: true },
-  });
-
-  if (!lesson) return null;
-
-  // 获取前后天的 slug 用于导航
-  const [prev, next] = await Promise.all([
-    prisma.dailyLesson.findUnique({
-      where: { school_dayIndex_locale: { school, dayIndex: lesson.dayIndex - 1, locale: queryLocale } },
-      select: { slug: true },
-    }),
-    prisma.dailyLesson.findUnique({
-      where: { school_dayIndex_locale: { school, dayIndex: lesson.dayIndex + 1, locale: queryLocale } },
-      select: { slug: true },
-    }),
-  ]);
-
-  // 已发布总数
-  const totalLessons = await prisma.dailyLesson.count({ where: { school, locale: queryLocale } });
+  const prev = all.find((l) => l.dayIndex === raw.dayIndex - 1) ?? null;
+  const next = all.find((l) => l.dayIndex === raw.dayIndex + 1) ?? null;
 
   return {
-    lesson: maybeTraditionalize(lesson, needTraditional),
+    lesson: maybeTraditionalize(toRecord(raw, school, locale), needTraditional),
     prevSlug: prev?.slug ?? null,
     nextSlug: next?.slug ?? null,
-    totalLessons,
+    totalLessons: all.length,
   };
 }
 
@@ -59,52 +169,45 @@ export async function getDailyLessonBySlug(school: School, slug: string, locale 
  * 获取所有已发布的 slug（用于 generateStaticParams）
  */
 export async function getAllDailyLessonSlugs(school: School) {
-  try {
-    const lessons = await prisma.dailyLesson.findMany({
-      where: { school },
-      select: { slug: true },
-      orderBy: { dayIndex: "asc" },
-    });
-    return lessons.map((l) => l.slug);
-  } catch {
-    // CI has no database — return empty so build succeeds (pages render via SSR)
-    return [];
-  }
+  return loadRaw(school).map((l) => l.slug);
 }
 
 /**
  * 根据 school + dayIndex 获取日课（用于 /daily 主页当天内容）
  */
 export async function getDailyLessonByDayIndex(school: School, dayIndex: number, locale = "zh") {
-  const needTraditional = locale === 'zh-TW';
-  const queryLocale = needTraditional ? 'zh' : locale;
+  if (!isSupportedLocale(locale)) return null;
 
-  const result = await prisma.dailyLesson.findUnique({
-    where: { school_dayIndex_locale: { school, dayIndex, locale: queryLocale } },
-    include: { hexagram: true },
-  });
+  const raw = loadRaw(school).find((l) => l.dayIndex === dayIndex);
+  if (!raw) return null;
 
-  return maybeTraditionalize(result, needTraditional);
+  return maybeTraditionalize(toRecord(raw, school, locale), locale === 'zh-TW');
 }
 
 /**
  * 获取归档列表（分页）
  */
 export async function getDailyLessonArchive(school: School, locale = 'zh', page = 1, pageSize = 20) {
+  if (!isSupportedLocale(locale)) {
+    return { lessons: [], total: 0, totalPages: 0 };
+  }
+
   const needTraditional = locale === 'zh-TW';
-  const queryLocale = needTraditional ? 'zh' : locale;
+  const all = [...loadRaw(school)].sort((a, b) => b.dayIndex - a.dayIndex);
+  const total = all.length;
+  const skip = (page - 1) * pageSize;
 
-  const [lessons, total] = await Promise.all([
-    prisma.dailyLesson.findMany({
-      where: { school, locale: queryLocale },
-      select: { slug: true, title: true, subtitle: true, dayIndex: true },
-      orderBy: { dayIndex: 'desc' },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
-    prisma.dailyLesson.count({ where: { school, locale: queryLocale } }),
-  ]);
+  const lessons = all.slice(skip, skip + pageSize).map((l) =>
+    maybeTraditionalize(
+      {
+        slug: l.slug,
+        title: l.title,
+        subtitle: l.subtitle ?? '',
+        dayIndex: l.dayIndex,
+      },
+      needTraditional,
+    ),
+  );
 
-  const finalLessons = lessons.map(l => maybeTraditionalize(l, needTraditional));
-  return { lessons: finalLessons, total, totalPages: Math.ceil(total / pageSize) };
+  return { lessons, total, totalPages: Math.ceil(total / pageSize) };
 }

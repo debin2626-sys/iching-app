@@ -126,3 +126,5 @@ export default async function YijingDailyLessonPage({
     </PageLayout>
   );
 }
+
+export const dynamicParams = false;
