@@ -93,11 +93,17 @@ export function getLocalizedText(locale: string, zh: string, en: string, zhTW?: 
  * Simplified Chinese (zh-Hans) always points to 51yijing.cn.
  * Traditional Chinese (zh-TW), English (en), and x-default point to 51yijing.com.
  */
-export function getAlternateLanguages(path: string = '') {
+export function getAlternateLanguages(
+  path: string = '',
+  options?: { includeEn?: boolean },
+) {
+  // Daily-lesson pages have no English corpus, so they opt out of the `en`
+  // alternate. Advertising them made Google crawl URLs that return 404.
+  const includeEn = options?.includeEn !== false;
   return {
     'zh-Hans': `${CN_SITE_URL}${path}`,
     'zh-TW': `${SITE_URL}/zh-TW${path}`,
-    'en': `${SITE_URL}/en${path}`,
-    'x-default': `${SITE_URL}/en${path}`,
+    ...(includeEn ? { en: `${SITE_URL}/en${path}` } : {}),
+    'x-default': includeEn ? `${SITE_URL}/en${path}` : `${CN_SITE_URL}${path}`,
   };
 }

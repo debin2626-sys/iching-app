@@ -45,7 +45,7 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical,
-      languages: getAlternateLanguages(`/daily/yijing/${slug}`),
+      languages: getAlternateLanguages(`/daily/yijing/${slug}`, { includeEn: false }),
     },
     openGraph: {
       title,

@@ -47,7 +47,7 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical,
-      languages: getAlternateLanguages(`/daily/daoist/${slug}`),
+      languages: getAlternateLanguages(`/daily/daoist/${slug}`, { includeEn: false }),
     },
     openGraph: {
       title,
