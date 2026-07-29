@@ -66,4 +66,4 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build || true
+      - run: pnpm run build
