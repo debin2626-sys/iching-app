@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import OpenAI from "openai";
 
 const deepseekClient = new OpenAI({
-  apiKey: process.env.DEEPSEEK_API_KEY || "sk-202ff80ed40b410788fa3aef21450530",
+  apiKey: process.env.DEEPSEEK_API_KEY || "sk-not-configured",
   baseURL: "https://api.deepseek.com",
 });
 
