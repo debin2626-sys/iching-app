@@ -53,7 +53,7 @@ sudo -u ubuntu bash -lc "cd /home/ubuntu/iching-app && npx tsc --noEmit"
 
 **CI(`.github/workflows/ci.yml`)** — 三个 job:
 
-- **Lint**:`pnpm run lint || true`(非阻塞,786 个历史 lint 错误不卡流水线)
+- **Lint**:`pnpm run lint`(真门禁,2026-07-31 起去掉 || true,commit 2afb22b。当时全库 0 error / 57 warning,ESLint 只有 warning 时退出码为 0)
 - **Test**:`pnpm run test`(**真门禁**,51 个测试)
 - **Build**:`pnpm run build`(**真门禁**,2026-07-29 起去掉 `|| true`;CI 用占位 env)
 
