@@ -607,9 +607,11 @@
     "posterDownload": "💾 儲存圖片",
     "posterDownloading": "生成中…",
     "posterShare": "📤 分享",
-    "posterHint": "長按圖片儲存，分享到社群平台"
+    "posterHint": "長按圖片儲存，分享到社群平台",
+    "archiveLink": "📚 查看往期日課"
   },
   "Features": {
+    "freeTitle": "所有功能，完全免費",
     "title": "免費為所有人提供古典智慧",
     "subtitle": "51易經 · 讓每個人都能觸及千年智慧",
     "features": {
