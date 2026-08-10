@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isEn = locale === 'en';
-  const canonical = getBaseUrl(locale) + '/guide/how-to-divine';
+  const canonical = getBaseUrl(locale, '/guide/how-to-divine');
 
   const title = isEn
     ? 'How to Cast a Hexagram — I Ching Divination Methods | 51yijing.com'

@@ -41,8 +41,6 @@ export async function GET() {
 
   // Static learning pages (skip /hexagrams — handled separately below)
   const staticPages = [
-    { path: '/yijing', changefreq: 'weekly', priority: '0.8' },
-    { path: '/daoist', changefreq: 'weekly', priority: '0.8' },
     { path: '/guide', changefreq: 'weekly', priority: '0.8' },
     { path: '/guide/what-is-iching', changefreq: 'monthly', priority: '0.7' },
     { path: '/guide/how-to-divine', changefreq: 'monthly', priority: '0.7' },

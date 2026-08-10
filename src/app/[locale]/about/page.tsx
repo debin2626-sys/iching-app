@@ -24,7 +24,7 @@ export async function generateMetadata({
     '51yijing.com 由資深國學研究者與 AI 工程師聯合打造，將三千年易經智慧與現代 AI 技術結合，讓每個人都能輕鬆獲得易經智慧的指引。'
   );
 
-  const canonical = `${getBaseUrl(locale)}/about`;
+  const canonical = getBaseUrl(locale, '/about');
 
   return {
     title,
@@ -61,7 +61,7 @@ function AboutPageJsonLd({ locale }: { locale: string }) {
       'An I Ching online divination platform built by scholars and AI engineers',
       '由資深國學研究者與 AI 工程師聯合打造的易經線上占卜平台'
     ),
-    url: `${getBaseUrl(locale)}/about`,
+    url: getBaseUrl(locale, '/about'),
     mainEntity: {
       '@type': 'Organization',
       name: SITE_NAME,

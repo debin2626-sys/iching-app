@@ -3,6 +3,23 @@
  *
  * .com (海外): 完整功能站
  * .cn  (国内): 简中学习站, 不含付费/登录/占卜功能
+ *
+ * ── Canonical 核心规则 ─────────────────────────────────────────────
+ * canonical 含义是「某内容的唯一规范地址」。
+ * 同一个内容，不管从 .com 还是 .cn 访问，必须输出【同一个字符串】。
+ * 判定只依赖两个输入：locale + 路径是否在 .cn 白名单内。
+ * 不读 Host，不看渲染模式，不受访问域名影响。
+ *
+ * 规则表：
+ *   路径在 .cn 白名单 + locale=zh → https://51yijing.cn{path}  (无 /zh 前缀)
+ *   路径不在白名单   + locale=zh → https://51yijing.com/zh{path}
+ *   locale=zh-TW（全部路径）      → https://51yijing.com/zh-TW{path}
+ *   locale=en（全部路径）         → https://51yijing.com/en{path}
+ *
+ * 前缀由【域名】决定，不由 locale 决定：
+ *   .cn 上简体在根路径，无 /zh
+ *   .com 上简体带 /zh 前缀
+ * ──────────────────────────────────────────────────────────────────
  */
 
 export const SITE_NAME = '51yijing.com';
@@ -20,10 +37,46 @@ export const CN_SITE_TITLE_ZH = '易经学习 | 六十四卦详解 — 51yijing.
 export const CN_SITE_DESC_ZH = '易经六十四卦在线学习平台。卦辞、爻辞、白话翻译、心理学映射，系统学习易经智慧。';
 
 /**
- * Generate base URL for a given locale (for .com backward compat).
+ * 简中规范域为 .cn 的路径前缀白名单。
+ * 以 sitemap_cn.xml 实际输出的路径为唯一依据 —— 仅这些路径在 .cn 上真实存在。
+ * 注意：/yijing、/daoist 在 .cn 上并不存在（页面未建），故不在此列。
  */
-export function getBaseUrl(locale: string): string {
-  return `${SITE_URL}/${locale}`;
+const CN_WHITELIST_PREFIXES = [
+  '/hexagrams',
+  '/daily',
+  '/guide',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
+];
+
+/**
+ * 判定某路径的简体规范域是否为 .cn。
+ * 语义：该内容在简体中文下是否以 51yijing.cn 为规范地址。
+ * 白名单正侧 → .cn；白名单负侧（.com 专有功能页）→ .com/zh。
+ * path 为不带 locale 前缀的路径（如 /guide、/daily/yijing/xx）。
+ * 空串或 / 视为首页（正侧）。
+ */
+export function isCanonicalOnCn(path: string): boolean {
+  if (!path || path === '/') return true; // 首页在 .cn 存在
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return CN_WHITELIST_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
+}
+
+/**
+ * Generate the full canonical URL for a given locale + path.
+ * 依据【核心规则】：canonical 只由 locale + 是否在 .cn 白名单 决定。
+ *
+ * 返回【完整 URL】，调用方不再拼接 path。path 必填 —— 缺省漏传会静默退回
+ * .com，正是历史 bug 的形态，故强制必填。首页传 '/' 或 ''。
+ */
+export function getBaseUrl(locale: string, path: string): string {
+  const p = !path || path === '/' ? '' : path.startsWith('/') ? path : `/${path}`;
+  if (locale === 'zh' && isCanonicalOnCn(p || '/')) {
+    return `${CN_SITE_URL}${p}`; // .cn 简体在根路径，无 /zh
+  }
+  return `${SITE_URL}/${locale}${p}`;
 }
 
 /**
@@ -34,11 +87,11 @@ export function getLocalePrefix(locale: string): string {
 }
 
 /**
- * Check if a path belongs to a migrated subtree (zh-Hans → .cn).
- * Currently only hexagrams paths are migrated.
+ * @deprecated 语义已被 isCanonicalOnCn() 取代。保留以避免外部误用历史引用，勿再新增调用。
+ * 判断路径是否属于已迁移到 .cn 的子树（简体规范域为 .cn）。
  */
 export function isMigratedPath(path: string): boolean {
-  return path.startsWith('/hexagrams');
+  return isCanonicalOnCn(path);
 }
 
 /**
@@ -49,7 +102,7 @@ export function isMigratedPath(path: string): boolean {
 export function stripMarkdown(text: string): string {
   return text
     // Remove bold/italic markers
-    .replace(/[*_~`]{1,3}/g, '')
+    .replace(/[*_~]{1,3}/g, '')
     // Remove markdown links: [text](url) → text
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     // Remove heading markers
@@ -90,7 +143,9 @@ export function getLocalizedText(locale: string, zh: string, en: string, zhTW?: 
  * Generate hreflang alternate URLs — unified for all paths.
  * Pure function — no headers dependency.
  *
- * Simplified Chinese (zh-Hans) always points to 51yijing.cn.
+ * Simplified Chinese (zh-Hans) 指向所在内容的规范域：
+ *   白名单正侧 → 51yijing.cn（该内容简体规范域是 .cn）
+ *   白名单负侧 → 51yijing.com/zh（该内容在 .cn 上不存在，规范化到 .com/zh）
  * Traditional Chinese (zh-TW), English (en), and x-default point to 51yijing.com.
  */
 export function getAlternateLanguages(
@@ -100,8 +155,11 @@ export function getAlternateLanguages(
   // Daily-lesson pages have no English corpus, so they opt out of the `en`
   // alternate. Advertising them made Google crawl URLs that return 404.
   const includeEn = options?.includeEn !== false;
+  const zhHans = isCanonicalOnCn(path)
+    ? `${CN_SITE_URL}${path}`
+    : `${SITE_URL}/zh${path}`;
   return {
-    'zh-Hans': `${CN_SITE_URL}${path}`,
+    'zh-Hans': zhHans,
     'zh-TW': `${SITE_URL}/zh-TW${path}`,
     ...(includeEn ? { en: `${SITE_URL}/en${path}` } : {}),
     'x-default': includeEn ? `${SITE_URL}/en${path}` : `${CN_SITE_URL}${path}`,

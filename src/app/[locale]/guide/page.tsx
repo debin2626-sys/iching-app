@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isEn = locale === 'en';
-  const canonical = getBaseUrl(locale) + '/guide';
+  const canonical = getBaseUrl(locale, '/guide');
 
   const title = isEn
     ? 'I Ching Beginner Guide — Learn the Basics | 51yijing.com'

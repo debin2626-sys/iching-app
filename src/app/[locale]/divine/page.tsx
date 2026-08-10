@@ -10,7 +10,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const canonical = getBaseUrl(locale) + '/divine';
+  const canonical = getBaseUrl(locale, '/divine');
 
   const t = await getTranslations({ locale, namespace: 'Divine' });
 

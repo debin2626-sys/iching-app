@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isEn = locale === 'en';
-  const canonical = getBaseUrl(locale) + '/guide/changing-lines';
+  const canonical = getBaseUrl(locale, '/guide/changing-lines');
 
   const title = isEn
     ? 'How to Read Changing Lines — I Ching Guide | 51yijing.com'

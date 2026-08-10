@@ -11,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const base = getBaseUrl(locale);
+  const base = getBaseUrl(locale, '/daily');
   const t = await getTranslations({ locale, namespace: 'Daily' });
 
   const result = getDayIndex(new Date(), "yijing");
@@ -29,13 +29,13 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `${base}/daily`,
+      canonical: base,
       languages: getAlternateLanguages("/daily"),
     },
     openGraph: {
       title,
       description,
-      url: `${base}/daily`,
+      url: base,
       type: "website",
     },
   };

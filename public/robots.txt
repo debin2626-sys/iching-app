@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /cdn-cgi/
-Disallow: /api/
-
-Sitemap: https://51yijing.com/sitemap.xml

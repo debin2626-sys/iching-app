@@ -23,6 +23,9 @@ export async function getCanonicalUrl(pathname: string): Promise<string> {
       const cnPath = pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
       return `${CN_SITE_URL}${cnPath === '/' ? '' : cnPath}`;
     }
-  } catch {}
+  } catch (e) {
+    // headers() 在非请求上下文调用时会抛错，记录便于排查
+    console.warn('[server-seo] headers() 不可用，canonical 回退到 .com:', (e as Error)?.message);
+  }
   return `${SITE_URL}${pathname}`;
 }

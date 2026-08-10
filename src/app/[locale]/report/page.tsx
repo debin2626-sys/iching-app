@@ -9,7 +9,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const canonical = getBaseUrl(locale) + "/report";
+  const canonical = getBaseUrl(locale, "/report");
 
   return {
     title: getLocalizedText(locale, "月度运势报告", "Monthly I Ching Outlook", "月度運勢報告"),

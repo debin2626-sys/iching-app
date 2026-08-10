@@ -1,4 +1,4 @@
-import { CN_SITE_URL, SITE_URL, SITE_NAME, SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getLocalizedText, getLocalePrefix } from '@/lib/seo';
+import { CN_SITE_URL, SITE_URL, SITE_NAME, SITE_DESC_ZH, SITE_DESC_EN, SITE_DESC_ZH_TW, getLocalizedText, getLocalePrefix, getBaseUrl } from '@/lib/seo';
 import { HEXAGRAM_DATA, type HexagramSEOData } from '@/data/hexagrams';
 
 interface JsonLdProps {
@@ -304,7 +304,7 @@ export function DailyArticleJsonLd({
   const headline = `${title} · ${subtitle}`;
   const description = wisdom.slice(0, 160);
   const inLang = getInLanguage(locale);
-  const canonical = `${SITE_URL}/${locale}/daily/${sourceRef ? 'daoist' : 'yijing'}/${slug}`;
+  const canonical = getBaseUrl(locale, `/daily/${sourceRef ? 'daoist' : 'yijing'}/${slug}`);
 
   const articleData = {
     '@context': 'https://schema.org',

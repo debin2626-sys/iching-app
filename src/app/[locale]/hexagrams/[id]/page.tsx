@@ -6,7 +6,7 @@ import { HEXAGRAM_DATA, getHexagramByNumber } from '@/data/hexagrams';
 import { PINYIN_TO_NUMBER } from '@/lib/hexagram-pinyin';
 import { getHexagramFullData } from '@/lib/hexagram-data';
 import { HexagramArticleJsonLd, HexagramFaqJsonLd, HexagramBreadcrumbJsonLd } from '@/components/seo/JsonLd';
-import { SITE_URL, CN_SITE_URL, getAlternateLanguages } from '@/lib/seo';
+import { CN_SITE_URL, getBaseUrl, getAlternateLanguages } from '@/lib/seo';
 import HexagramDetailContent from '@/components/hexagrams/HexagramDetailContent';
 import HexagramHero from '@/components/hexagrams/HexagramHero';
 import StudyTemplate from '@/components/study/StudyTemplate';
@@ -66,8 +66,7 @@ if (!hex) notFound();
   }
 
   // .com / full mode: existing behavior
-  const prefix = locale === 'zh' ? '' : `/${locale}`;
-  const canonical = `${SITE_URL}${prefix}/hexagrams/${num}`;
+  const canonical = getBaseUrl(locale, `/hexagrams/${num}`);
 
   let title: string;
   let description: string;

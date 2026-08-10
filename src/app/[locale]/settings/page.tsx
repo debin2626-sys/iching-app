@@ -9,7 +9,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const canonical = getBaseUrl(locale) + '/settings';
+  const canonical = getBaseUrl(locale, '/settings');
 
   return {
     title: getLocalizedText(locale, '偏好设置', 'Preferences', '偏好設定'),

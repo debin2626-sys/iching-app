@@ -10,13 +10,13 @@ import type { School } from '@/lib/daily-lesson';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const base = getBaseUrl(locale);
+  const base = getBaseUrl(locale, '/daily/archive');
   const t = await getTranslations({ locale, namespace: 'Daily' });
   return {
     title: t('archiveTitle'),
     description: t('archiveDesc'),
     alternates: {
-      canonical: `${base}/daily/archive`,
+      canonical: base,
       languages: getAlternateLanguages('/daily/archive'),
     },
   };

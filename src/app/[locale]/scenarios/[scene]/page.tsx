@@ -47,7 +47,7 @@ export async function generateMetadata({
     `探索${count}個與${nameZhTW}相關的易經卦象。${meta.descZhTW}。獲得三千年古老智慧對${nameZhTW}問題的指引。`,
   );
 
-  const canonical = getBaseUrl(locale) + '/scenarios/' + scene;
+  const canonical = getBaseUrl(locale, '/scenarios/' + scene);
 
   return {
     title,

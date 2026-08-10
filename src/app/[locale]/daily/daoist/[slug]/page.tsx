@@ -1,5 +1,5 @@
 import { getDailyLessonBySlug, getAllDailyLessonSlugs } from '@/lib/daily-lesson-data';
-import { SITE_URL, getLocalePrefix, getAlternateLanguages, stripMarkdown, truncateToWords } from '@/lib/seo';
+import { SITE_URL, getBaseUrl, getAlternateLanguages, stripMarkdown, truncateToWords } from '@/lib/seo';
 import { DailyArticleJsonLd } from '@/components/seo/JsonLd';
 import { PageLayout } from '@/components/ui/PageLayout';
 import Breadcrumb from '@/components/ui/Breadcrumb';
@@ -30,8 +30,7 @@ export async function generateMetadata({
 
   const { lesson } = data;
   const t = await getTranslations({ locale, namespace: 'Daily' });
-  const localePrefix = getLocalePrefix(locale);
-  const canonical = `${SITE_URL}${localePrefix}/daily/daoist/${slug}`;
+  const canonical = getBaseUrl(locale, `/daily/daoist/${slug}`);
   const title = `${lesson.title} · ${lesson.subtitle} | ${t('daoistMetaSuffix')}`;
   const description = truncateToWords(stripMarkdown(lesson.wisdom));
   const ogImageUrl = `${SITE_URL}/api/daily-share-image?${new URLSearchParams({
