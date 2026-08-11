@@ -202,27 +202,9 @@ git log --all --oneline -S 'sk-前6位'
 
 ---
 
-## 7. Hermes 网关(小葵葵)运维
+## 7. Hermes 网关运维
 
-- 服务形态:root 的 **user 级** systemd 单元 -> 所有操作和看日志都要带 `--user`,不带会说找不到单元。
-- **本机有两个单元,只能留一个**(两者都带 `--replace`,共存必然互踢):
-  - `hermes-gateway-work.service` —— 小葵葵,**唯一该运行的**(飞书 + 每天 9:00 早报 cron)
-  - `hermes-gateway.service` —— 默认 profile(大牛牛),**已于 2026-07-30 stop + disable**
-- 重启**只用**这条。**不要**用裸的 `hermes gateway restart` —— 它作用在默认 profile 上,会唤醒默认单元把小葵葵踢死:
-
-```bash
-systemctl --user restart hermes-gateway-work.service
-sleep 20
-systemctl --user status hermes-gateway-work.service --no-pager
-journalctl --user -u hermes-gateway-work -n 40 --no-pager
-```
-
-- **判读**:要 `active (running)`;`activating (auto-restart)` = 崩溃循环。`status=75/TEMPFAIL` + 日志里 `Shutdown diagnostic — other hermes processes running` 且那个进程**不带 `--profile work`** = 默认单元又被唤醒了,`systemctl --user stop/disable hermes-gateway.service` 即可。
-- 它是 systemd 托管 + `Restart=always`,`pkill` 杀不掉,只会让它 2 秒后重生。必须走 systemctl。
-- 已知缺陷:`gateway restart` 在真正起来之前就返回成功,别信那个 ✓,等 20 秒再查 status。
-- 改了 `/root/.hermes/.env`(如 API key)**必须重启网关**才生效(只有 `model.context_length` 和压缩配置能热重载)。
-
----
+> 本节旧内容(「两个单元只能留一个、默认单元已 stop + disable」)已确认是错的,正是它造成大牛牛停摆 11 天。整节重写见文末「13. 2026-08-10 ~ 08-11 增补」。
 
 ## 8. SEO / 收录
 
@@ -287,7 +269,7 @@ journalctl --user -u hermes-gateway-work -n 40 --no-pager
 
 ---
 
-## 2026-08-10 ~ 08-11 增补
+## 13. 2026-08-10 ~ 08-11 增补
 
 > 与 Notion 版 RUNBOOK 同步。下面的 Hermes 一节**取代**本文件此前所有关于 hermes 的描述。
 
