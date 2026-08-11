@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { Button } from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import { trackEmailSubscribe } from "@/lib/analytics";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
@@ -65,7 +66,14 @@ export default function EmailSubscribeForm({
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || t("subscribeFailed"));
       }
+      // 2xx：无论首次订阅还是重复订阅，都显示成功横幅（保持现状，不改用户可见行为）
       setStatus("success");
+      // 仅首次提交（pending_verification）才上报埋点；重复订阅（already_subscribed）不上报
+      const data = await res.json().catch(() => ({}));
+      if (data.status === "pending_verification") {
+        // 埋点放在业务逻辑之后：即使埋点异常也绝不打断成功流程
+        trackEmailSubscribe();
+      }
     } catch (err) {
       setStatus("error");
       setErrorMsg(err instanceof Error ? err.message : t("subscribeFailed"));

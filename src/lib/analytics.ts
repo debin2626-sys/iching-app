@@ -384,3 +384,10 @@ export function trackLogin(method: "email" | "google") {
     method,
   });
 }
+
+// ── 邮件订阅事件 ──
+
+/** 邮件订阅成功（首次提交，仅 pending_verification 才算；不传任何 PII 参数） */
+export function trackEmailSubscribe() {
+  sendEvent({ action: "email_subscribe" });
+}
