@@ -284,3 +284,149 @@ journalctl --user -u hermes-gateway-work -n 40 --no-pager
 - [x] **SSL 已全自动**:`.com` 到期 8/29 自动续;`.cn` 到期 10/26 已托管。
 - [x] **构建期数据门禁**:2026-07-31 上线(commit `0b59d91`)。
 - [x] **Neon 空闲连接修复**:2026-07-31 上线(commit `36993ec`),待 8/1 验收。
+
+---
+
+## 2026-08-10 ~ 08-11 增补
+
+> 与 Notion 版 RUNBOOK 同步。下面的 Hermes 一节**取代**本文件此前所有关于 hermes 的描述。
+
+### Hermes 网关运维(整节重写)
+
+**此前的写法是错的,且正是它造成了故障。** 旧版写着「两个单元只能留一个、默认单元已 stop + disable」——按那个做,负责本站的**大牛牛(default profile)停摆了 11 天**。真相是两个单元应当并存,问题出在 ExecStart 的参数上。
+
+- 服务形态:root 的 **user 级** systemd 单元 → 所有操作和看日志都要带 `--user`。
+- 两个单元并存,各自对应一个 profile,**都应该 running**:
+  - `hermes-gateway.service` → profile **default** → 机器人**大牛牛**(负责本站)→ 飞书 App ID `cli_a9572bad` → `HERMES_HOME=/root/.hermes`
+  - `hermes-gateway-work.service` → profile **work** → 另一个机器人 → 飞书 App ID `cli_a957570d` → `HERMES_HOME=/root/.hermes/profiles/work`
+- 三个 profile 的飞书 App ID 互不相同(废弃的 bot3 = `cli_a93dc04b`),`HERMES_HOME` 也不同,不存在共用应用或锁文件互踩。
+
+**ExecStart 两条铁律**
+
+1. **必须显式带 `--profile`**。不带会去读 `/root/.hermes/active_profile`(内容是 `work`),于是默认单元加载了 work 的配置——表现为日志刷 `No user allowlists configured`、大牛牛完全不回话。
+2. **绝对不能带 `--replace`**。它会**跨 profile** SIGKILL 掉另一个网关。2026-07-30 的故障就是启动 work 时把 default 杀了(`status=9/KILL`);2026-08-10 复现过一次。
+
+当前正确的 ExecStart(已用 sed 改好,原文件备份为 `*.bak.20260810-*`):
+
+```bash
+# hermes-gateway.service
+/root/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main --profile default gateway run
+# hermes-gateway-work.service
+/root/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main --profile work gateway run
+```
+
+重启**只用** systemctl,不要用裸的 `hermes gateway restart`(它作用在 `active_profile` 上):
+
+```bash
+systemctl --user daemon-reload
+systemctl --user restart hermes-gateway.service
+sleep 20
+systemctl --user is-active hermes-gateway.service hermes-gateway-work.service
+journalctl --user -u hermes-gateway.service -n 60 --no-pager
+```
+
+- 判读:要 `active (running)`;`activating (auto-restart)` = 崩溃循环。启动后日志里**不该再出现** `No user allowlists configured`。
+- **不要用 `pm2 logs`**,会触发 `Error: write EPIPE`。一律 `journalctl` 或 `tail` 日志文件。
+- 改 `.env` 必须重启网关。default 读 `/root/.hermes/.env`,work 读 `/root/.hermes/profiles/work/.env`,**改错文件不报错、只是不生效**。
+- `loginctl show-user root -p Linger` 必须是 `Linger=yes`。
+- 遗留待清理:`openclaw-gateway`(PID 2054976,Apr 17 起)是初代 bot,已废弃未删。
+- **批准命令用 allow once,慎用 `/approve always`**:2026-08-11 为查 CI 永久批准了「`curl` 管道进 `python3`」这类模式,等于允许网络内容被当代码执行;它读取的 `/root/.git-credentials` 里 GitHub token 是明文。待办:降级该规则,token 换成只授权本仓库的细粒度 token。
+
+### 双域名 SEO 规则(commit `798d6e9`)
+
+**核心规则:canonical 与访问域名无关。** 同一内容不管从哪个域名访问必须输出同一字符串。判定只依赖 locale + 路径白名单,**不读 Host、不看渲染模式**。
+
+| 条件 | canonical |
+| --- | --- |
+| 白名单内 + zh | `https://51yijing.cn/路径`(无前缀) |
+| 白名单外 + zh | `https://51yijing.com/zh/路径` |
+| zh-TW(全部) | `https://51yijing.com/zh-TW/路径` |
+| en(全部) | `https://51yijing.com/en/路径` |
+
+- 唯一判定源:`src/lib/seo.ts` 的 `isCanonicalOnCn(path)`(原 `isMigratedPath`,旧名有误导)。
+- `getBaseUrl(locale, path)` 的 **path 必填**。可选参数漏传会静默退回 .com,那正是原 bug 的形态。
+- 白名单正侧:`/`、`/hexagrams` 及详情、`/daily/yijing/[slug]`、`/daily/daoist/[slug]`、`/guide` 及三子页、`/about`、`/contact`、`/privacy`、`/terms`
+- 白名单负侧:`/divine`、`/divine/meditation`、`/divination`、`/profile`、`/history`、`/settings`、`/report`、`/scenarios` 及 `[scene]`、`/features`
+- **hreflang 必须复用同一判定**。`getAlternateLanguages` 原本无条件把 `zh-Hans` 指向 `.cn`,导致 `/divine` 的 hreflang 指向 .cn 上的 404。
+
+**五个坑**
+
+1. **测 .cn 必须带 Host 头**:`curl -H 'Host: 51yijing.cn' http://127.0.0.1:3000/...`。不带会拿到 308 或 18 字节空响应。
+2. **`public/` 下的静态文件会遮蔽同名路由**。`public/robots.txt` 盖住 `src/app/robots.ts` 四个月。现改为 `src/app/robots.txt/route.ts` 动态读 Host 分域。
+3. **sitemap 里有条目 ≠ 页面存在**。`/yijing`、`/daoist` 挂了很久实际 404。核对 canonical 之外必须逐条查状态码。
+4. 大文件 curl 可能截断,判完整性看 `Content-Length`,不要用 `grep -c` 数行数。
+5. **改日课页 canonical 必须重新 build**(`generateStaticParams` + `dynamicParams = false` 构建期预渲染,重启 pm2 不生效)。
+
+**CDN(腾讯云,.cn)**
+
+- 缓存策略已改为**遵循源站**;已开 HTTP→HTTPS **301**。
+- **改缓存策略不会让已有缓存失效**,要去控制台「刷新预热 → URL 刷新」。
+- **`X-Cache-Lookup: Cache Refresh Hit` 是陷阱**:回源校验拿到 304 后继续吐旧 body、只把 `Age` 归零。要看到 `Cache Miss` 才算真更新。快速判别加 `?nocache=1`。
+- `.html` 后缀缓存规则对 Next.js 无效,别加。证书 `ZYHDY72E` 到期 **2026-10-26**。
+
+**迁移阶段(不可逆,严格按序)**:①✅ canonical+robots+sitemap_cn 修复 ②✅ GSC 建 .cn 网域级属性并提交 sitemap(网域级属性提交必须填完整 URL)③⏳ 观察收录 2–4 周 ④⬜ `.com/zh/*` 整体 301 到 .cn(**最后做**,太早切会自断 hreflang 引荐来路)⑤⬜ .com 根路径改默认 en。
+
+### 2026-08-10 事件:简体 canonical 全线指错域名(P0,已闭环)
+
+- 现象:GSC 显示 .cn 日课页「用户声明的规范网址:无」,快照停在 7/11。
+- 根因:`getBaseUrl(locale)` 无条件返回 `SITE_URL/locale`,20 处调用 → 全站简体 canonical 指向 .com;`isMigratedPath()` 只认 `/hexagrams`。
+- 定时炸弹:sitemap_cn 当天刚提交 GSC(580 条),一旦重抓读到 canonical→.com 会被整体降级为「重复网页」。修复抢在抓取前完成。
+- 修复 `798d6e9`(32 文件,+156/-501);sitemap_cn 移除 `/yijing`、`/daoist` 两条 404 幽灵条目(580→578)。
+- 验收:578/578 canonical 一致、578/578 HTTP 200、12 条断言全过。
+- **教训:能生成 ≠ 内容对。** 写「某文件完全正常、禁止改动」时必须标明依据。
+
+### GSC / 流量快照(2026-08-10)
+
+- `.com` 未收录合计 **451/666 = 68%**。已发现-未编入 653→**319**;404 17→**50**(主要是 `/en/daily/*`,英文语料从不存在,**维持 404 是正确行为**);5xx 11→8(真因 `3e9101d` 已修,等重抓清零);自动重定向 306(按设计,**停止反复发起验证**)。
+- `.cn` 新建网域级属性基线:已编入 **56** / 未编入 **41**,sitemap 已发现 **578**。迁移前 Google 对 .cn 上约 483 页完全不知情。
+- **GA4 面板数字有 93% 是机器人。** 唯一可信真人量是搜索来源:248 sessions / 28 天 ≈ **9 会话/天**。
+- `m.baidu.com` 是 `www.baidu.com` 的 13 倍 → 移动端体验值得专门检查。
+- 已结案:8/4 的 14423 次请求里 3698 次是 `CyotekWebCopy/1.6` 扒站;`/zh` 的 193 次 404 是 `195.178.110.105` 的 POST 探测。
+- **日志过滤机器人的正确写法**(不要加 `http` 关键词,它会命中每行的 `"HTTP/1.1"`):
+
+```bash
+grep -viE 'bot|crawl|spider|slurp|uptimerobot|python-requests|curl/|wget/|headless|CyotekWebCopy'
+```
+
+- nginx 目前没配 `real_ip` 也没有 `log_format`,.cn 访客 IP 全是 CDN 回源地址。配 `real_ip` 只填腾讯云实际回源段,**严禁 `0.0.0.0/0`**;改完必须 `nginx -t && systemctl reload nginx`。
+
+### GA4 埋点与关键事件(2026-08-11)
+
+**Key events 长期为 0.00,不是没埋点,而是后台没勾选。** `coin_toss` 与 `funnel_coin_toss` 各 836 次 / 75 用户,一直在正常上报。标记关键事件**不追溯历史**。
+
+- 埋点入口 `src/lib/analytics.ts`:私有 `sendEvent({ action, ...params })` → `window.gtag`;对外导出 `track<EventName>`;另有 `sendEventOnce` 做页面级去重。
+- `sendEvent` 已有 `typeof window` + `!window.gtag` 双重守卫。即便如此,**新增埋点仍应放在业务逻辑之后**。
+- **`coin_toss` 与 `funnel_coin_toss` 是同一动作报两次**(`DivinationContent.tsx` 的 `handleTossComplete` 与「跳过剩余」两处同时调用)。**关键事件只能标一个**,都标转化数翻倍。当前已标 `funnel_coin_toss`。
+- 那 75 个点了抛硬币的用户几乎可以确定全是真人——爬虫不会摇卦。
+
+**邮件订阅埋点(commit `65997b0`)**
+
+- `trackEmailSubscribe()` **不传任何参数**——邮箱是 PII。
+- 仅当 `res.ok` **且** `data.status === "pending_verification"` 时上报,且置于 `setStatus("success")` **之后**。
+- **`already_subscribed` 不上报**。`/api/daily/subscribe` 对「已订阅且已验证」也返回 **200**,只按 `res.ok` 判断会把重复提交算成转化。UI 对重复提交仍显示成功横幅——保持现状。
+- `pending_verification` 只代表验证邮件已发出,**不等于订阅完成**。后续可在确认落地处补 `email_verified`。
+
+**踩坑:`type="email"` 会吞掉 `onSubmit`**
+
+headless 提交非法邮箱出现「无错误提示、无 fetch、无事件」三重静默。原因是 `<form>` 上没有 `noValidate` 且邮箱框是 `type="email"`,**浏览器原生校验在事件派发之前拦截 submit**,弹的是原生气泡——不在 DOM 里、headless 不渲染。两层校验互补(格式非法→原生;空值与 `a@b` 边缘格式→React `setErrorMsg`),UI 无 bug。
+
+教训:自动化测表单遇到「什么都没发生」,先查 `type`/`required`/`noValidate` 再怀疑框架;更有效的是自洽性检查——同环境下合法输入能跑通,就说明事件链路本身没问题。
+
+### 部署补充(2026-08-10 新增教训)
+
+- **手动 build 必须走登录 shell**:`sudo -u ubuntu bash -lc 'cd /home/ubuntu/iching-app && pnpm build'`。只写 `sudo -u ubuntu pnpm build` 会报 `pnpm: command not found`(它在 `/home/ubuntu/.local/share/pnpm/pnpm`)。
+- **用 root 跑过 build 之后 `.next` 会变成 root 属主**,下次以 ubuntu build 会一路 `Permission denied`。先 `chown -R ubuntu:ubuntu .next`。
+- **pre-commit 钩子 2026-08-10 起卡死**(无输出,只能 SIGINT)。应急 `git commit --no-verify`,事后必须回 GitHub 确认 Actions。钩子本身待查(`ls .husky/`)。
+- 临时脚本一律放 `/tmp`,不要放仓库——部署会跑 `git clean -fd`。
+
+### 待办(截至 2026-08-11)
+
+- [ ] 生产站真人实测邮件订阅 → GA4 实时看到 `email_subscribe` → 再标关键事件
+- [ ] GSC 收录观察 2–4 周,关键指标:.cn 日课页「用户声明的规范网址」是否从「无」变成 .cn 自身
+- [ ] 百度按 API 配额推 .cn 的 578 条(注意返回的 `remain`,超额整批拒绝)
+- [ ] 新建 `/yijing`、`/daoist` 落地页,建成后同时加回 sitemap_cn 与白名单
+- [ ] pre-commit 钩子卡死待修
+- [ ] 移动端体验检查
+- [ ] `scripts/validate-data.mjs` 增加 sitemap 条目可达性校验(勿用 `prebuild` 钩子,pnpm 默认不跑)
+- [ ] 全库扫空 `catch {}` 至少补 `console.warn`
+- [ ] 清理 `openclaw-gateway`;排查 pm2 `restarts 585723`
