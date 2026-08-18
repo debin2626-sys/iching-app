@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     const isGeneric = !validBirthInfo;
     const scenarioSuffix = scenarioId ? `:s:${scenarioId}` : '';
     const modeSuffix = mode === 'multi-dimension' ? ':md' : '';
-    const cacheKey = isGeneric ? buildCacheKey(Number(hexagramNumber), lines, validDepth) + scenarioSuffix + modeSuffix : '';
+    const cacheKey = isGeneric ? buildCacheKey(Number(hexagramNumber), lines, validDepth, String(question)) + scenarioSuffix + modeSuffix : '';
 
     if (isGeneric) {
       const cached = getFromCache(cacheKey);

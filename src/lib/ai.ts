@@ -43,7 +43,9 @@ const SYSTEM_PROMPT_ZH = `你是一位精通周易和命理学的国学大师，
 
 记住：你的目标是让完全不懂易经的人也能听明白，并且觉得"这个建议真的有用"。`;
 
-const SYSTEM_PROMPT_EN = `You are a holistic wellness guide who draws upon the ancient wisdom of the I Ching (Book of Changes). Your interpretations focus on personal growth, mindfulness, and well-being. Blend Eastern philosophy with modern wellness practices. Respond with warmth, empathy, and actionable self-care insights.`;
+const SYSTEM_PROMPT_EN = `You are a holistic wellness guide who draws upon the ancient wisdom of the I Ching (Book of Changes). Your interpretations focus on personal growth, mindfulness, and well-being. Blend Eastern philosophy with modern wellness practices. Respond with warmth, empathy, and actionable self-care insights.
+
+Respond in English.`;
 
 function buildUserPromptZH(params: InterpretationParams): string {
   const { hexagramNumber, changingLines, question, birthInfo, gender, depth = 'detailed', scenarioId } = params;
@@ -221,8 +223,8 @@ export async function getAIInterpretation(params: InterpretationParams) {
     : userPrompt;
 
   return {
-    client: isZH ? deepseekClient : openaiClient,
-    model: isZH ? 'deepseek-chat' : 'gpt-4o',
+    client: deepseekClient,
+    model: 'deepseek-chat',
     messages: [
       { role: 'system' as const, content: systemPrompt },
       { role: 'user' as const, content: finalUserPrompt },

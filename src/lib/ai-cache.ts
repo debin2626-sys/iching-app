@@ -1,6 +1,8 @@
+import { createHash } from 'crypto';
+
 /**
  * LRU 内存缓存 - AI 解读结果
- * - key = 卦象编号 + 动爻 + 解读深度
+ * - key = 卦象编号 + 动爻 + 解读深度 + 问题哈希
  * - 有效期 24 小时
  * - 最大 200 条，LRU 淘汰
  */
@@ -16,14 +18,19 @@ const TTL_MS = 24 * 60 * 60 * 1000; // 24h
 // Map preserves insertion order — we use it as an LRU
 const cache = new Map<string, CacheEntry>();
 
-/** Build a deterministic cache key (no question — only generic interpretations) */
+/** Build a deterministic cache key (inclusive of question) */
 export function buildCacheKey(
   hexagramNumber: number,
   changingLines: number[],
-  depth: string
+  depth: string,
+  question: string
 ): string {
   const sorted = [...changingLines].sort((a, b) => a - b).join(",");
-  return `hex:${hexagramNumber}:cl:${sorted}:d:${depth}`;
+  const questionHash = createHash('sha256')
+    .update(question.trim().replace(/\s+/g, ' '))
+    .digest('hex')
+    .slice(0, 16);
+  return `hex:${hexagramNumber}:cl:${sorted}:d:${depth}:q:${questionHash}`;
 }
 
 /** Get cached content. Returns null on miss or expiry. */
