@@ -269,7 +269,7 @@ function DivinationInner() {
   useEffect(() => {
     if (questionParam.trim() && !hasTrackedStart.current) {
       hasTrackedStart.current = true;
-      trackDivinationStart(questionParam);
+      trackDivinationStart();
     }
   }, [questionParam]);
 
@@ -277,7 +277,7 @@ function DivinationInner() {
     const q = params.get("question") || "";
     setQuestion(q);
     setHasStarted(true);
-    trackDivinationStart(q);
+    trackDivinationStart();
 
     // ── funnel_start_click（从占卜页直接提交） ──
     trackFunnelStartClick({
@@ -294,17 +294,20 @@ function DivinationInner() {
       has_gender: !!g,
     });
 
-    // ── funnel_birth_fill（如有） ──
+    // ── funnel_birth_fill（如有；不上报出生年/时辰/性别等 PII） ──
     if (by && bh) {
-      trackFunnelBirthFill({
-        birth_year: by,
-        birth_hour: bh,
-        gender: g || "unknown",
-      });
+      trackFunnelBirthFill();
+    }
+
+    // ── 保留 UTM：重建 URL 时把当前 URL 上的 UTM 一并保留，避免归因断链 ──
+    const updated = new URLSearchParams(params);
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+      const v = searchParams.get(key);
+      if (v) updated.set(key, v);
     }
 
     // Update URL without full navigation
-    const newUrl = `/divination?${params.toString()}`;
+    const newUrl = `/divination?${updated.toString()}`;
     window.history.replaceState(null, "", newUrl);
   };
 

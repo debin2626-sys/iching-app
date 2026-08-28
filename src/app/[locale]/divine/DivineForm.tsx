@@ -93,11 +93,7 @@ export default function DivineForm() {
     });
 
     if (hasBirthInfo) {
-      trackFunnelBirthFill({
-        birth_year: birthYear,
-        birth_hour: birthHour,
-        gender: gender || "unknown",
-      });
+      trackFunnelBirthFill();
     }
 
     const params = new URLSearchParams({ question });

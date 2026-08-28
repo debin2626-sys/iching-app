@@ -14,11 +14,26 @@ function renderPage(opts: {
   body: string
   ctaText?: string
   ctaHref?: string
+  /** 仅对"首次验证成功"页面触发 email_verified 事件；不复用(already verified)不计 */
+  trackVerified?: boolean
 }): NextResponse {
-  const { status, icon, title, body, ctaText, ctaHref } = opts
+  const { status, icon, title, body, ctaText, ctaHref, trackVerified } = opts
   const cta =
     ctaText && ctaHref
       ? `<a href="${ctaHref}" class="btn">${ctaText}</a>`
+      : ''
+  // 仅状态 200 且首次验证成功页面注入 GA（email_verified）。其余页面(400/404/500/重复验证)不上报。
+  const gaId = process.env.NEXT_PUBLIC_GA_ID
+  const analyticsSnippet =
+    status === 200 && trackVerified && gaId
+      ? `<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${gaId}', { send_page_view: false });
+gtag('event', 'email_verified', { source: 'daily_email' });
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script>`
       : ''
   const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -75,6 +90,7 @@ transition: background 0.2s;
 ${cta}
 <div class="footer">51yijing.com · 古典智慧每日推送</div>
 </div>
+${analyticsSnippet}
 </body>
 </html>`
   return new NextResponse(html, {
@@ -142,6 +158,7 @@ export async function GET(request: NextRequest) {
       body: `感谢您订阅「每日古典智慧 · ${schoolLabel}」。我们将于每天早上 8:00(北京时间)为您送上一则来自千年典籍的古典智慧。`,
       ctaText: '立即查看今日古典智慧 →',
       ctaHref: '/zh/daily',
+      trackVerified: true,
     })
   } catch (error) {
     console.error('[verify] Error:', error)

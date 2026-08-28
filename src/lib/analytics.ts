@@ -16,7 +16,74 @@ declare global {
 
 function sendEvent({ action, ...params }: GTagEvent) {
   if (typeof window === "undefined" || !window.gtag) return;
-  window.gtag("event", action, params);
+  // 自动附加 first-touch UTM（仅附加，不覆盖业务参数；无任何 PII）
+  const firstUtm = { ...getFirstTouchUtm() } as Record<string, string>;
+  window.gtag("event", action, { ...firstUtm, ...params });
+}
+
+// ── first-touch UTM 捕获（sessionStorage，仅存 UTM，无 PII） ──
+// 首次访问时把 URL 上的 UTM 写入 sessionStorage，后续任意入站参数被
+// history.replaceState 清掉后，仍可从 first_utm_* 口径归因。
+
+const UTM_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+] as const;
+
+type FirstUtm = Partial<Record<(typeof UTM_KEYS)[number], string>>;
+
+function readUrlUtms(): FirstUtm {
+  if (typeof window === "undefined") return {};
+  const url = new URL(window.location.href);
+  const out: FirstUtm = {};
+  for (const key of UTM_KEYS) {
+    const v = url.searchParams.get(key);
+    if (v && v.trim()) out[key] = v.trim();
+  }
+  return out;
+}
+
+function readStoredUtms(): FirstUtm {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = sessionStorage.getItem("first_utm");
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as FirstUtm;
+    // 白名单过滤，杜绝注入任何 PII / 脏字段
+    const out: FirstUtm = {};
+    for (const key of UTM_KEYS) {
+      const v = parsed[key];
+      if (typeof v === "string" && v.trim()) out[key] = v.trim();
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** 捕获首次触达 UTM：仅当 session 内尚未记录时写入（幂等） */
+export function captureFirstTouchUtm(): FirstUtm {
+  if (typeof window === "undefined") return {};
+  const existing = readStoredUtms();
+  if (Object.keys(existing).length > 0) return existing;
+  const fromUrl = readUrlUtms();
+  if (Object.keys(fromUrl).length === 0) return {};
+  try {
+    sessionStorage.setItem("first_utm", JSON.stringify(fromUrl));
+  } catch {
+    /* sessionStorage 不可用时静默降级 */
+  }
+  return fromUrl;
+}
+
+/** 读取 first-touch UTM（无则空对象） */
+function getFirstTouchUtm(): FirstUtm {
+  const stored = readStoredUtms();
+  if (Object.keys(stored).length > 0) return stored;
+  return captureFirstTouchUtm();
 }
 
 // ── 防重复触发工具 ──
@@ -91,18 +158,11 @@ export function trackFunnelQuestionSubmit(params: FunnelQuestionSubmitParams) {
 
 // ── 4. funnel_birth_fill ──
 
-interface FunnelBirthFillParams {
-  birth_year: string;
-  birth_hour: string;
-  gender: string;
-}
-
-export function trackFunnelBirthFill(params: FunnelBirthFillParams) {
+/** 出生信息填写完成（不传任何出生年/时辰/性别等 PII） */
+export function trackFunnelBirthFill() {
   sendEvent({
     action: "funnel_birth_fill",
-    birth_year: params.birth_year,
-    birth_hour: params.birth_hour,
-    gender: params.gender,
+    birth_info_completed: true,
   });
 }
 
@@ -233,12 +293,11 @@ export function trackFunnelAIInterpretComplete(params: FunnelAIInterpretComplete
 
 // ── 占卜流程事件 ──
 
-/** 用户开始占卜（进入摇卦页） */
-export function trackDivinationStart(question: string) {
+/** 用户开始占卜（进入摇卦页）；不上报问题原文等任何 PII */
+export function trackDivinationStart() {
   sendEvent({
     action: "divination_start",
     category: "divination",
-    label: question.slice(0, 100),
   });
 }
 
@@ -338,30 +397,27 @@ export function trackLanguageSwitch(fromLocale: string, toLocale: string) {
 
 // ── 每日限制商业化事件 ──
 
-/** 用户达到每日3次上限，尝试再次占卜时 */
-export function trackDivinationLimitReached(userId?: string | null) {
+/** 用户达到每日3次上限，尝试再次占卜时；不上报任何 PII */
+export function trackDivinationLimitReached() {
   sendEvent({
     action: "divination_limit_reached",
     category: "monetization",
-    userId: userId ?? undefined,
   });
 }
 
-/** "次数用尽" 弹窗成功展示时 */
-export function trackViewLimitPopup(userId?: string | null) {
+/** "次数用尽" 弹窗成功展示时；不上报任何 PII */
+export function trackViewLimitPopup() {
   sendEvent({
     action: "view_limit_popup",
     category: "monetization",
-    userId: userId ?? undefined,
   });
 }
 
-/** 用户通过 "X" 图标关闭弹窗时 */
-export function trackCloseLimitPopup(userId?: string | null) {
+/** 用户通过 "X" 图标关闭弹窗时；不上报任何 PII */
+export function trackCloseLimitPopup() {
   sendEvent({
     action: "close_limit_popup",
     category: "monetization",
-    userId: userId ?? undefined,
   });
 }
 
@@ -390,4 +446,37 @@ export function trackLogin(method: "email" | "google") {
 /** 邮件订阅成功（首次提交，仅 pending_verification 才算；不传任何 PII 参数） */
 export function trackEmailSubscribe() {
   sendEvent({ action: "email_subscribe" });
+}
+
+// ── AI 解读错误事件 ──
+
+interface AIInterpretErrorParams {
+  hexagram_number: number;
+  interpret_mode: string;
+  /** 仅字段化错误类型，不得上传堆栈 / prompt / 用户问题等文本 */
+  error_type:
+    | "http_status"
+    | "network"
+    | "sse"
+    | "parse"
+    | "timeout"
+    | "unknown";
+  duration_seconds: number;
+}
+
+/** AI 解读请求/流式读取失败（不传任何 PII / 错误堆栈原文） */
+export function trackAIInterpretError(params: AIInterpretErrorParams) {
+  sendEvent({
+    action: "ai_interpret_error",
+    category: "ai",
+    hexagram_number: params.hexagram_number,
+    interpret_mode: params.interpret_mode,
+    error_type: params.error_type,
+    duration_seconds: params.duration_seconds,
+  });
+}
+
+/** 邮件订阅验证成功（不传邮箱等 PII；在验证成功落地页客户端触发） */
+export function trackEmailVerified() {
+  sendEvent({ action: "email_verified", source: "daily_email" });
 }

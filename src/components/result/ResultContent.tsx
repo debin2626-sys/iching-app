@@ -23,7 +23,7 @@ import HexagramReveal from "@/components/divination/HexagramReveal";
 import { CloudPattern } from "@/components/decorative";
 import { DailyLimitBanner, incrementLocalDivinationCount } from "@/components/divination/DailyLimitBanner";
 import { useSession, signIn } from "next-auth/react";
-import { trackAIInterpretStart, trackAIInterpretComplete, trackFunnelResultView, trackFunnelAIInterpretStart, trackFunnelAIInterpretComplete } from "@/lib/analytics";
+import { trackAIInterpretStart, trackAIInterpretComplete, trackAIInterpretError, trackFunnelResultView, trackFunnelAIInterpretStart, trackFunnelAIInterpretComplete } from "@/lib/analytics";
 import { getOrCreateAnonymousSession, saveAnonymousDivination, hasAnonymousDivinations, migrateAnonymousDivinations } from "@/lib/anonymous-session";
 import { useRouter, Link } from "@/i18n/navigation";
 import { HEXAGRAM_PINYIN } from "@/lib/hexagram-pinyin";
@@ -340,6 +340,19 @@ function AISection({
       if (fetchIdRef.current === id) {
         setError(err instanceof Error ? err.message : "AI interpretation failed");
         aiSuccess = false;
+        // ── 上报 AI 解读错误：仅结构化工字段，不上报堆栈 / prompt / 用户问题 ──
+        const durationSeconds = Math.round((Date.now() - aiStartTime) / 1000);
+        let errorType: "http_status" | "network" | "sse" | "parse" | "timeout" | "unknown" = "unknown";
+        const msg = err instanceof Error ? err.message : "";
+        if (/AI request failed \(\d+\)/.test(msg)) errorType = "http_status";
+        else if (/Unable to read response stream/.test(msg)) errorType = "sse";
+        else if (err instanceof TypeError) errorType = "network";
+        trackAIInterpretError({
+          hexagram_number: hexagramNumber,
+          interpret_mode: selectedDepth,
+          error_type: errorType,
+          duration_seconds: durationSeconds,
+        });
       }
     } finally {
       if (fetchIdRef.current === id) {

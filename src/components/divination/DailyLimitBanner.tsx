@@ -60,18 +60,18 @@ interface DailyLimitModalProps {
  * 每日限制模态对话框
  * PRD: 居中显示，背景半透明置灰，X 图标关闭，免费注册按钮
  */
-export function DailyLimitBanner({ show, onClose, userId }: DailyLimitModalProps) {
+export function DailyLimitBanner({ show, onClose }: DailyLimitModalProps) {
   const t = useTranslations("DailyLimit");
 
   // Track popup view when shown
   useEffect(() => {
     if (show) {
-      trackViewLimitPopup(userId);
+      trackViewLimitPopup();
     }
-  }, [show, userId]);
+  }, [show]);
 
   const handleClose = () => {
-    trackCloseLimitPopup(userId);
+    trackCloseLimitPopup();
     onClose();
   };
 
@@ -178,7 +178,7 @@ export function useLocalDailyLimit() {
     if (status !== "unauthenticated") return true; // logged-in users handled server-side
     const current = getLocalDivinationCount();
     if (current >= FREE_LIMIT) {
-      trackDivinationLimitReached(null);
+      trackDivinationLimitReached();
       setShowBanner(true);
       return false;
     }
