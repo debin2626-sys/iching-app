@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
+import { SITE_URL as COM_SITE_ORIGIN } from './lib/seo';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -30,10 +31,34 @@ export default function middleware(request: NextRequest) {
   if (isCn) {
     const pathname = request.nextUrl.pathname;
 
-    // 1) Block functional routes → 404
-    const blockedPaths = ['/divine', '/auth', '/account', '/pricing', '/result'];
+    // 1a) /result 入口 → 临时 307 跳转到 .com 结果页
+    //     路径边界匹配：/result、/result/xxx、/zh/result、/zh-TW/result、/en/result
+    //     不匹配 /resultxxx、/result-abc
+    //     必须放在第 3 步（locale 强制 301）之前，否则 /zh-TW、/en 会先被塌成 /result
+    //     保持原语言，不一律改成 zh
+    const resultMatch = pathname.match(/^\/(?:(zh-TW|en|zh)\/)?result(?:\/|$)/);
+    if (resultMatch) {
+      const localePrefix = resultMatch[1] ? `/${resultMatch[1]}` : '/zh';
+      const rest = pathname.replace(/^\/(zh-TW|en|zh)(?=\/)/, '');
+      const target = new URL(`${localePrefix}${rest}${request.nextUrl.search}`, COM_SITE_ORIGIN);
+      const response = NextResponse.redirect(target, 307);
+      response.headers.set('Cache-Control', 'no-store');
+      return response;
+    }
+
+    // 1b) 其余功能路由 → 404（本次不扩大范围）
+    const blockedPaths = ['/divine', '/auth', '/account', '/pricing'];
     if (blockedPaths.some((p) => pathname.startsWith(p))) {
-      return new NextResponse(null, { status: 404 });
+      return new NextResponse(
+        '<!doctype html><meta charset="utf-8"><title>404</title>',
+        {
+          status: 404,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+          },
+        }
+      );
     }
 
     // 2) Skip API and non-locale static routes

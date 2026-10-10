@@ -410,6 +410,17 @@ function DivinationInner() {
     if (subParam) {
       params.set("sub", subParam);
     }
+
+    // .cn 站点的结果页归属 .com（.cn 为备案学习站）。
+    // 跨域导航必须用 window.location.assign，router.push 无法跨域。
+    // 保留当前语言，不一律改成 zh。
+    const CN_HOSTS = ["51yijing.cn", "www.51yijing.cn"];
+    if (CN_HOSTS.includes(window.location.hostname)) {
+      window.location.assign(`https://51yijing.com/${locale}/result?${params.toString()}`);
+      return;
+    }
+
+    // .com 站内保持原有导航与语言行为不变
     router.push(`/result?${params.toString()}`);
   };
 
