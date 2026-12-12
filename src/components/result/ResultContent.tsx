@@ -273,6 +273,7 @@ function AISection({
 
   const fetchAI = useCallback(async (selectedDepth: InterpretDepth) => {
     const id = ++fetchIdRef.current;
+    const locale = useLocale();
     setLoading(true);
     setError("");
     setContent("");
