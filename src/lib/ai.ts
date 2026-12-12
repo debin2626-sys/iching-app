@@ -237,7 +237,7 @@ export async function getAIInterpretation(params: InterpretationParams) {
     : userPrompt;
 
   return {
-    client: deepseekClient,
+    client: getDeepseekClient(),
     model: 'deepseek-chat',
     messages: [
       { role: 'system' as const, content: systemPrompt },
