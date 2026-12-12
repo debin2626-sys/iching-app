@@ -5,14 +5,28 @@ import { buildMultiDimensionPrompt, getHexagramName } from './prompts/multi-dime
 import { searchKnowledgeWithTimeout, formatRAGContext } from './rag';
 
 // 双客户端：国内走 DeepSeek，海外走 OpenAI
-const deepseekClient = new OpenAI({
-  apiKey: process.env.DEEPSEEK_API_KEY,
-  baseURL: 'https://api.deepseek.com',
-});
+// 延迟创建：模块加载时（含 next build 收集页面数据）不读取密钥，缺少密钥不会导致构建失败
+let deepseekClient: OpenAI | null = null;
+let openaiClient: OpenAI | null = null;
 
-const openaiClient = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+export function getDeepseekClient(): OpenAI {
+  if (!deepseekClient) {
+    deepseekClient = new OpenAI({
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      baseURL: 'https://api.deepseek.com',
+    });
+  }
+  return deepseekClient;
+}
+
+export function getOpenAIClient(): OpenAI {
+  if (!openaiClient) {
+    openaiClient = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
+  }
+  return openaiClient;
+}
 
 export type InterpretDepth = 'simple' | 'detailed' | 'deep';
 export type InterpretMode = 'simple' | 'multi-dimension';
@@ -192,7 +206,7 @@ export async function getAIInterpretation(params: InterpretationParams) {
     });
 
     return {
-      client: deepseekClient,
+      client: getDeepseekClient(),
       model: 'deepseek-chat',
       messages: [
         { role: 'system' as const, content: systemPrompt },
