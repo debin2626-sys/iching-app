@@ -1,6 +1,13 @@
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+let resend: Resend | null = null;
+
+function getResendClient(): Resend {
+  if (!resend) {
+    resend = new Resend(process.env.RESEND_API_KEY)
+  }
+  return resend
+}
 
 const FROM_EMAIL = process.env.EMAIL_FROM || '51易经 <no-reply@51yijing.com>'
 const SITE_URL = process.env.NEXTAUTH_URL || 'https://51yijing.com'
