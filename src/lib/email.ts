@@ -24,7 +24,7 @@ export async function sendVerificationEmail({
   const verifyUrl = `${SITE_URL}/api/daily/verify?token=${verifyToken}`
   const schoolName = school === 'yijing' ? '易经' : school === 'daoist' ? '道家' : '全部'
 
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResendClient().emails.send({
     from: FROM_EMAIL,
     to,
     subject: `确认订阅「每日古典智慧 · ${schoolName}」`,
