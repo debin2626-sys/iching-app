@@ -249,6 +249,7 @@ function AISection({
   scenarioId: string;
   subScenarioId: string;
 }) {
+  const locale = useLocale();
   const t = useTranslations("Result");
   const locale = useLocale();
   const [content, setContent] = useState("");
