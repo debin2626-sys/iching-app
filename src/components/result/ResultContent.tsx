@@ -293,7 +293,7 @@ function AISection({
           changingLines,
           question,
           depth: selectedDepth,
-          locale: locale,
+          locale: locale || 'zh',
           birthInfo,
           gender: gender || undefined,
           scenarioId: scenarioId || undefined,
