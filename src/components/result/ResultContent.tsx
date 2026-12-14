@@ -251,7 +251,6 @@ function AISection({
 }) {
   const locale = useLocale();
   const t = useTranslations("Result");
-  const locale = useLocale();
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
   const [streamDone, setStreamDone] = useState(false);
